@@ -28,7 +28,7 @@ count = 103
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-16
 
 # Shared 45-row ability matrix covering maxmind-db/reader v1.15.0 observable behaviour.
@@ -38,276 +38,526 @@ verified = 2026-12-16
 [[ability]]
 id = "reader.open_file"
 upstream = "Reader::__construct(string $database)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::reader_open_file_and_from_bytes_enforce_max_file_size",
+  "conformance/cases/errors_and_limits.json#error-missing-file",
+  "conformance/cases/errors_and_limits.json#error-open-directory",
+]
 
 [[ability]]
 id = "reader.open_bytes"
 upstream = "Reader in-memory byte buffer opening (equivalent to Reader::__construct on bytes)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::reader_open_file_and_from_bytes_enforce_max_file_size",
+  "crates/laravel-rust-mmdb-core/tests/conformance.rs::conformance_metadata",
+]
 
 [[ability]]
 id = "reader.metadata"
 upstream = "Reader::metadata(): Metadata"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::reader_lifecycle_close_and_reopen_state",
+  "conformance/cases/errors_and_limits.json#error-closed-metadata",
+]
 
 [[ability]]
 id = "reader.close"
 upstream = "Reader::close(): void"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::reader_lifecycle_close_and_reopen_state",
+  "conformance/cases/errors_and_limits.json#error-closed-get",
+  "conformance/cases/errors_and_limits.json#error-double-close",
+]
 
 [[ability]]
 id = "reader.reentrancy"
 upstream = "Reader concurrent / reentrant lookup handling"
-status = "planned"
+status = "diverged"
+reason = "Reader backs lookups with an immutable in-memory buffer and stack-local decode budgets instead of a shared mutable file stream cursor, so concurrent and reentrant lookups succeed safely (Send + Sync) rather than failing (ADR 0003)."
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::reader_concurrent_lookups_reentrancy_safe",
+]
 
 # --- Metadata (11) ---
 
 [[ability]]
 id = "metadata.format_version"
 upstream = "Metadata::$binaryFormatMajorVersion / $binaryFormatMinorVersion"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::metadata_unknown_extra_keys_and_bad_description_validation",
+  "conformance/cases/metadata.json#metadata-ipv4-24",
+  "conformance/cases/metadata.json#metadata-major-version-non-2",
+  "conformance/cases/metadata.json#metadata-major-version-non-2-lookup",
+]
 
 [[ability]]
 id = "metadata.database_type"
 upstream = "Metadata::$databaseType"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::metadata_unknown_extra_keys_and_bad_description_validation",
+  "conformance/cases/metadata.json#metadata-ipv4-24",
+]
 
 [[ability]]
 id = "metadata.ip_version"
 upstream = "Metadata::$ipVersion"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/metadata.json#metadata-ipv6-24",
+  "conformance/cases/metadata.json#metadata-ipv6-28",
+  "conformance/cases/metadata.json#metadata-ipv6-32",
+  "conformance/cases/errors_and_limits.json#error-metadata-bad-ip-version",
+]
 
 [[ability]]
 id = "metadata.record_size"
 upstream = "Metadata::$recordSize"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/metadata.json#metadata-ipv4-28",
+  "conformance/cases/errors_and_limits.json#error-metadata-bad-record-size",
+]
 
 [[ability]]
 id = "metadata.node_count"
 upstream = "Metadata::$nodeCount"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/lookup_ipv4.json#ipv4-empty-tree-lookup",
+  "conformance/cases/metadata.json#metadata-empty-tree-optional-defaults",
+]
 
 [[ability]]
 id = "metadata.build_epoch"
 upstream = "Metadata::$buildEpoch"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::metadata_unknown_extra_keys_and_bad_description_validation",
+  "conformance/cases/metadata.json#metadata-empty-tree-optional-defaults",
+]
 
 [[ability]]
 id = "metadata.languages"
 upstream = "Metadata::$languages"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/metadata.json#metadata-empty-tree-optional-defaults",
+  "conformance/cases/errors_and_limits.json#error-metadata-bad-languages",
+]
 
 [[ability]]
 id = "metadata.description"
 upstream = "Metadata::$description"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::metadata_unknown_extra_keys_and_bad_description_validation",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::metadata_duplicate_keys_rejected",
+  "conformance/cases/metadata.json#metadata-ipv4-24",
+]
 
 [[ability]]
 id = "metadata.derived_sizes"
 upstream = "Metadata::$nodeByteSize / $searchTreeSize"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::metadata_truncated_search_tree_rejected_eagerly",
+  "conformance/cases/metadata.json#metadata-ipv4-32",
+]
 
 [[ability]]
 id = "metadata.pointers"
 upstream = "Pointers within the metadata section relative to metadata start"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/metadata.json#metadata-internal-pointers",
+]
 
 [[ability]]
 id = "metadata.validation"
 upstream = "Metadata marker search (trailing 128 KiB) and field validation"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::metadata_duplicate_keys_rejected",
+  "conformance/cases/errors_and_limits.json#error-no-metadata-marker",
+  "conformance/cases/errors_and_limits.json#error-marker-past-128kib",
+  "conformance/cases/errors_and_limits.json#error-metadata-not-map",
+  "conformance/cases/errors_and_limits.json#error-metadata-missing-node-count",
+]
 
 # --- Search Tree & IP Lookups (10) ---
 
 [[ability]]
 id = "lookup.get"
 upstream = "Reader::get(string $ipAddress)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::lookup_typed_ip_and_invalid_ip_formats",
+  "conformance/cases/lookup_ipv4.json#ipv4-24-second-range",
+  "conformance/cases/lookup_ipv4.json#ipv4-24-third-range",
+]
 
 [[ability]]
 id = "lookup.get_with_prefix_len"
 upstream = "Reader::getWithPrefixLen(string $ipAddress): array"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::lookup_typed_ip_and_invalid_ip_formats",
+  "conformance/cases/lookup_ipv4.json#ipv4-24-more-specific-subnet",
+  "conformance/cases/lookup_ipv4.json#ipv4-24-not-found-adjacent",
+  "conformance/cases/lookup_ipv4.json#ipv4-24-not-found-other",
+]
 
 [[ability]]
 id = "lookup.record_size_24"
 upstream = "24-bit search tree node traversal (6-byte nodes)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/lookup_ipv4.json#ipv4-24-base-subnet",
+]
 
 [[ability]]
 id = "lookup.record_size_28"
 upstream = "28-bit search tree node traversal (7-byte nodes)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::lookup_record_size_28_exercises_high_nibbles",
+  "conformance/cases/lookup_ipv4.json#ipv4-28-base-subnet",
+  "conformance/cases/lookup_ipv4.json#ipv4-28-host-override",
+  "conformance/cases/lookup_ipv4.json#ipv4-28-not-found",
+  "conformance/cases/lookup_ipv6.json#ipv6-28-host",
+  "conformance/cases/lookup_ipv6.json#ipv6-28-ipv4-in-v6",
+]
 
 [[ability]]
 id = "lookup.record_size_32"
 upstream = "32-bit search tree node traversal (8-byte nodes)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/lookup_ipv4.json#ipv4-32-base-subnet",
+  "conformance/cases/lookup_ipv4.json#ipv4-32-host-override",
+  "conformance/cases/lookup_ipv4.json#ipv4-32-not-found",
+  "conformance/cases/lookup_ipv6.json#ipv6-32-host",
+  "conformance/cases/lookup_ipv6.json#ipv6-32-ipv4-in-v6",
+]
 
 [[ability]]
 id = "lookup.ipv4_in_ipv4_tree"
 upstream = "IPv4 lookup in an ip_version=4 search tree"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/lookup_ipv4.json#ipv4-24-host-override",
+]
 
 [[ability]]
 id = "lookup.ipv6_in_ipv6_tree"
 upstream = "IPv6 lookup in an ip_version=6 search tree (including alias prefixes)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/lookup_ipv6.json#ipv6-24-root-subnet",
+  "conformance/cases/lookup_ipv6.json#ipv6-24-48-subnet",
+  "conformance/cases/lookup_ipv6.json#ipv6-24-64-subnet",
+  "conformance/cases/lookup_ipv6.json#ipv6-24-128-host",
+  "conformance/cases/lookup_ipv6.json#ipv6-24-not-found",
+  "conformance/cases/lookup_ipv6.json#ipv6-24-v4-compat-v6-form",
+  "conformance/cases/lookup_ipv6.json#ipv6-24-v4-mapped-alias",
+  "conformance/cases/lookup_ipv6.json#ipv6-24-6to4-alias",
+  "conformance/cases/lookup_ipv6.json#ipv6-no-ipv4-tree-miss",
+]
 
 [[ability]]
 id = "lookup.ipv4_in_ipv6_tree"
 upstream = "IPv4 lookup in an ip_version=6 search tree (::/96 subtree and no-IPv4-tree fallback)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/lookup_ipv6.json#ipv6-24-ipv4-lookup",
+  "conformance/cases/lookup_ipv6.json#ipv6-24-ipv4-host",
+  "conformance/cases/lookup_ipv6.json#ipv6-24-ipv4-not-found",
+  "conformance/cases/lookup_ipv6.json#ipv6-no-ipv4-tree-v4-query",
+  "conformance/cases/lookup_ipv6.json#ipv6-no-ipv4-tree-v6-query",
+]
 
 [[ability]]
 id = "lookup.ipv6_in_ipv4_error"
 upstream = "IPv6 lookup rejected on an ip_version=4 database"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::lookup_typed_ip_and_invalid_ip_formats",
+  "conformance/cases/errors_and_limits.json#error-ipv6-in-ipv4-db",
+  "conformance/cases/errors_and_limits.json#error-ipv4-mapped-v6-in-ipv4-db",
+]
 
 [[ability]]
 id = "lookup.invalid_ip_error"
 upstream = "Invalid IP address rejected by get() and getWithPrefixLen()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::lookup_typed_ip_and_invalid_ip_formats",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-text",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-empty",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-cidr",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-whitespace",
+]
 
 # --- Data Section Decoder (15) ---
 
 [[ability]]
 id = "decoder.pointer"
 upstream = "Decoder type 1 (pointer: 11/19/27/32-bit encodings, keys and values)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/pointers.json#pointer-ss0-key-value-and-decoy-marker",
+  "conformance/cases/pointers.json#pointer-ss1-19bit-offset",
+  "conformance/cases/pointers.json#pointer-ss2-27bit-offset",
+  "conformance/cases/pointers.json#pointer-ss3-32bit-offset",
+]
 
 [[ability]]
 id = "decoder.utf8_string"
 upstream = "Decoder type 2 (UTF-8 string)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_strict_utf8_boolean_and_integer_widths",
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/data_types.json#types-root-string",
+]
 
 [[ability]]
 id = "decoder.double"
 upstream = "Decoder type 3 (IEEE-754 binary64 double)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_float_and_double_preserve_nan_and_negative_zero",
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/data_types.json#types-special-floats",
+]
 
 [[ability]]
 id = "decoder.bytes"
 upstream = "Decoder type 4 (raw bytes)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_strict_utf8_boolean_and_integer_widths",
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/data_types.json#types-all-zeros-and-empty",
+]
 
 [[ability]]
 id = "decoder.uint16"
 upstream = "Decoder type 5 (unsigned 16-bit integer)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_strict_utf8_boolean_and_integer_widths",
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/data_types.json#types-all-zeros-and-empty",
+]
 
 [[ability]]
 id = "decoder.uint32"
 upstream = "Decoder type 6 (unsigned 32-bit integer)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_strict_utf8_boolean_and_integer_widths",
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/data_types.json#types-root-uint32",
+]
 
 [[ability]]
 id = "decoder.map"
 upstream = "Decoder type 7 (key-value map with UTF-8 string keys)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_map_semantics_and_bytes_key_rejection",
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/errors_and_limits.json#error-non-string-map-key",
+]
 
 [[ability]]
 id = "decoder.int32"
 upstream = "Decoder extended type 8 (signed 32-bit two's complement integer)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_strict_utf8_boolean_and_integer_widths",
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/data_types.json#types-all-zeros-and-empty",
+]
 
 [[ability]]
 id = "decoder.uint64"
 upstream = "Decoder extended type 9 (unsigned 64-bit integer)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_strict_utf8_boolean_and_integer_widths",
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/data_types.json#types-all-zeros-and-empty",
+]
 
 [[ability]]
 id = "decoder.uint128"
 upstream = "Decoder extended type 10 (unsigned 128-bit integer)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_strict_utf8_boolean_and_integer_widths",
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/data_types.json#types-all-zeros-and-empty",
+]
 
 [[ability]]
 id = "decoder.array"
 upstream = "Decoder extended type 11 (ordered array)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/data_types.json#types-root-array",
+]
 
 [[ability]]
 id = "decoder.boolean"
 upstream = "Decoder extended type 14 (boolean)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_strict_utf8_boolean_and_integer_widths",
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/data_types.json#types-all-zeros-and-empty",
+]
 
 [[ability]]
 id = "decoder.float"
 upstream = "Decoder extended type 15 (IEEE-754 binary32 float)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_float_and_double_preserve_nan_and_negative_zero",
+  "conformance/cases/data_types.json#types-all-populated",
+  "conformance/cases/data_types.json#types-special-floats",
+]
 
 [[ability]]
 id = "decoder.extended_size"
 upstream = "Decoder control-byte size extensions (29/30/31 -> up to 16,843,036)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance/cases/data_types.json#types-extended-sizes",
+]
 
 [[ability]]
 id = "decoder.invalid_types_and_sizes"
 upstream = "Decoder rejection of deprecated/unknown types, bad widths, and truncated data"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_strict_utf8_boolean_and_integer_widths",
+  "conformance/cases/errors_and_limits.json#error-bad-double-size",
+  "conformance/cases/errors_and_limits.json#error-bad-float-size",
+  "conformance/cases/errors_and_limits.json#error-oversized-int32",
+  "conformance/cases/errors_and_limits.json#error-oversized-uint",
+  "conformance/cases/errors_and_limits.json#error-extended-type-zero",
+  "conformance/cases/errors_and_limits.json#error-deprecated-container-type",
+  "conformance/cases/errors_and_limits.json#error-deprecated-end-marker-type",
+  "conformance/cases/errors_and_limits.json#error-unknown-type",
+  "conformance/cases/errors_and_limits.json#error-truncated-string",
+]
 
 # --- Resource Limits & Corrupt Database Defence (4) ---
 
 [[ability]]
 id = "security.max_depth"
 upstream = "Decoder maximum nesting depth bound (512 across containers and pointers)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::security_custom_decoder_limits_and_section_isolation",
+  "conformance/cases/errors_and_limits.json#error-container-pointer-cycle",
+  "conformance/cases/errors_and_limits.json#limit-depth-512-ok",
+  "conformance/cases/errors_and_limits.json#limit-ptr-chain-depth-512-ok",
+  "conformance/cases/errors_and_limits.json#error-depth-513-over",
+  "conformance/cases/errors_and_limits.json#error-ptr-chain-depth-514-over",
+]
 
 [[ability]]
 id = "security.max_values"
 upstream = "Decoder maximum decoded value count bound (65,536 flat rule)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::security_custom_decoder_limits_and_section_isolation",
+  "conformance/cases/errors_and_limits.json#limit-values-65536-ok-twice",
+  "conformance/cases/errors_and_limits.json#limit-values-reset-after-error",
+  "conformance/cases/errors_and_limits.json#error-value-limit-fanout",
+  "conformance/cases/errors_and_limits.json#error-value-limit-array-header",
+  "conformance/cases/errors_and_limits.json#error-value-limit-map-header",
+]
 
 [[ability]]
 id = "security.max_payload_bytes"
 upstream = "Decoder maximum expanded string/bytes payload bound (2 MiB)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::security_custom_decoder_limits_and_section_isolation",
+  "conformance/cases/errors_and_limits.json#error-metadata-payload-limit",
+  "conformance/cases/errors_and_limits.json#limit-payload-2mib-ok",
+  "conformance/cases/errors_and_limits.json#limit-payload-reset-after-error",
+  "conformance/cases/errors_and_limits.json#error-payload-limit-string-over",
+  "conformance/cases/errors_and_limits.json#error-payload-limit-bytes-over",
+  "conformance/cases/errors_and_limits.json#error-payload-header-over",
+]
 
 [[ability]]
 id = "security.corrupt_tree_and_pointers"
 upstream = "Corrupt search trees, separator pointers, out-of-range pointers, and pointer-to-pointer chains"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::metadata_truncated_search_tree_rejected_eagerly",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::security_custom_decoder_limits_and_section_isolation",
+  "conformance/cases/errors_and_limits.json#error-tree-cycle",
+  "conformance/cases/errors_and_limits.json#error-tree-separator-pointer",
+  "conformance/cases/errors_and_limits.json#error-tree-oob-pointer",
+  "conformance/cases/errors_and_limits.json#error-data-oob-pointer",
+  "conformance/cases/errors_and_limits.json#error-pointer-to-pointer",
+  "conformance/cases/errors_and_limits.json#error-self-pointer",
+]

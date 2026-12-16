@@ -1,0 +1,61 @@
+tagline = "MaxMind DB (.mmdb) binary database reader for Laravel for Rust"
+lead = "Independent MIT-licensed Rust implementation of the behaviour of maxmind-db/reader, with a zero-dependency core crate, IPv4 and IPv6 search-tree traversal, strict anti-amplification limits, and a Laravel for Rust service provider."
+install = 'laravel-rust-mmdb = { git = "https://github.com/bowerbird-si/laravel-rust-mmdb" }'
+
+[[feature]]
+title = "IPv4 and IPv6 search trees"
+text = "Traverses 24-, 28-, and 32-bit search tree nodes with prefix-length reporting, IPv4-in-IPv6 ::/96 lookup, and alias prefix support."
+
+[[feature]]
+title = "Complete MMDB v2 data decoder"
+text = "Decodes pointers (11/19/27/32-bit), UTF-8 strings, bytes, IEEE-754 floats and doubles, signed and unsigned integers up to uint128, maps, arrays, and booleans."
+
+[[feature]]
+title = "Zero unsafe and no mmap crashes"
+text = "Compiled with forbid(unsafe_code) and backed by an immutable in-memory Arc<[u8]> buffer so concurrent file replacement never triggers SIGBUS."
+
+[[feature]]
+title = "Bounded against amplification bombs"
+text = "Enforces configurable max_file_size, max_depth, max_values, and max_payload_bytes limits with an iterative decoder and eager section isolation."
+
+[[feature]]
+title = "Thread-safe concurrent lookups"
+text = "Share one Reader across worker threads with Send + Sync and per-call stack-local decode budgets instead of a shared mutable file cursor."
+
+[[feature]]
+title = "Laravel for Rust service provider"
+text = "Registers MmdbConfig and a singleton MmdbService with hot reload() and open_path(), or use laravel-rust-mmdb-core directly with no framework dependency."
+
+[[example]]
+title = "Look up an IP with prefix length"
+text = "Open a MaxMind DB file, inspect metadata, and extract nested fields alongside the matching CIDR prefix length."
+lang = "rust"
+code = """
+use laravel_rust_mmdb::{Reader, Value};
+
+let reader = Reader::open("city.mmdb")?;
+let (record, prefix_len) = reader.get_with_prefix_len("192.0.2.10")?;
+if let Some(value) = record {
+    let city = value.get_path(&["city", "names", "en"]).and_then(Value::as_str);
+    println!("192.0.2.10/{prefix_len} -> {city:?}");
+}
+"""
+
+[[example]]
+title = "Register MmdbServiceProvider in Laravel"
+text = "Bind MmdbConfig and a singleton MmdbService that supports concurrent lookups and atomic reload()."
+lang = "rust"
+code = """
+use laravel::Application;
+use laravel_rust_mmdb::{MmdbConfig, MmdbService, MmdbServiceProvider};
+
+let app = Application::configure()
+    .with_providers(|providers| { providers.add(MmdbServiceProvider::new()); })
+    .with_config(|config, _| {
+        config.section_mut::<MmdbConfig>().database_path = Some("city.mmdb".into());
+    })
+    .create();
+
+let service = app.resolve::<MmdbService>().await;
+let record = service.get("192.0.2.10")?;
+"""

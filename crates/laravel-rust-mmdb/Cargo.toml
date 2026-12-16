@@ -4,7 +4,7 @@ description = "Independent Rust implementation of the behaviour of maxmind-db/re
 documentation = "https://docs.rs/laravel-rust-mmdb"
 readme = "README.md"
 keywords = ["laravel", "mmdb", "maxmind", "maxmind-db", "reader"]
-categories = ["web-programming"]
+categories = ["web-programming", "network-programming"]
 include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true
 edition.workspace = true
@@ -15,6 +15,12 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+laravel-rust = { version = "0.3", default-features = false }
+laravel-rust-mmdb-core = { version = "0.1.0", path = "../laravel-rust-mmdb-core" }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt"] }
 
 [lints]
 workspace = true

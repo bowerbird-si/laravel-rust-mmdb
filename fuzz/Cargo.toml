@@ -1,0 +1,35 @@
+[package]
+name = "laravel-rust-mmdb-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+laravel-rust-mmdb-core = { path = "../crates/laravel-rust-mmdb-core" }
+
+[[bin]]
+name = "fuzz_open_and_lookup"
+path = "fuzz_targets/fuzz_open_and_lookup.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_decoder"
+path = "fuzz_targets/fuzz_decoder.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ip_parsing"
+path = "fuzz_targets/fuzz_ip_parsing.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
