@@ -1,0 +1,235 @@
+{
+    "generated_by": {
+        "format_version": 1,
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "maxmind-db/reader": "v1.15.0"
+        },
+        "extensions": {
+            "gmp": "8.4.27",
+            "maxminddb": "absent"
+        }
+    },
+    "group": "metadata",
+    "cases": [
+        {
+            "id": "metadata-ipv4-24",
+            "ability": "metadata.format_version",
+            "op": "open_and_metadata",
+            "db": "synth_ipv4_24.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-City",
+                    "description": {
+                        "en": "Synthetic IPv4 24-bit city database",
+                        "nl": "Synthetische IPv4 24-bit stadsdatabase"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "en",
+                        "nl"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 75,
+                    "record_size": 24,
+                    "search_tree_size": 450
+                }
+            },
+            "notes": "IPv4 24-bit synthetic city database metadata including languages, description, derived sizes."
+        },
+        {
+            "id": "metadata-ipv4-28",
+            "ability": "metadata.record_size",
+            "op": "open_and_metadata",
+            "db": "synth_ipv4_28.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-City",
+                    "description": {
+                        "en": "Synthetic IPv4 28-bit city database",
+                        "nl": "Synthetische IPv4 28-bit stadsdatabase"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "en",
+                        "nl"
+                    ],
+                    "node_byte_size": 7,
+                    "node_count": 75,
+                    "record_size": 28,
+                    "search_tree_size": 525
+                }
+            },
+            "notes": "IPv4 28-bit synthetic city database metadata (node_byte_size = 7)."
+        },
+        {
+            "id": "metadata-ipv4-32",
+            "ability": "metadata.derived_sizes",
+            "op": "open_and_metadata",
+            "db": "synth_ipv4_32.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-City",
+                    "description": {
+                        "en": "Synthetic IPv4 32-bit city database",
+                        "nl": "Synthetische IPv4 32-bit stadsdatabase"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "en",
+                        "nl"
+                    ],
+                    "node_byte_size": 8,
+                    "node_count": 75,
+                    "record_size": 32,
+                    "search_tree_size": 600
+                }
+            },
+            "notes": "IPv4 32-bit synthetic city database metadata (node_byte_size = 8)."
+        },
+        {
+            "id": "metadata-ipv6-24",
+            "ability": "metadata.ip_version",
+            "op": "open_and_metadata",
+            "db": "synth_ipv6_24.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-DualStack",
+                    "description": {
+                        "en": "Synthetic IPv6 24-bit database"
+                    },
+                    "ip_version": 6,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 310,
+                    "record_size": 24,
+                    "search_tree_size": 1860
+                }
+            },
+            "notes": "IPv6 24-bit dual-stack database metadata."
+        },
+        {
+            "id": "metadata-ipv6-28",
+            "ability": "metadata.ip_version",
+            "op": "open_and_metadata",
+            "db": "synth_ipv6_28.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-DualStack",
+                    "description": {
+                        "en": "Synthetic IPv6 28-bit database"
+                    },
+                    "ip_version": 6,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 7,
+                    "node_count": 310,
+                    "record_size": 28,
+                    "search_tree_size": 2170
+                }
+            },
+            "notes": "IPv6 28-bit dual-stack database metadata."
+        },
+        {
+            "id": "metadata-ipv6-32",
+            "ability": "metadata.ip_version",
+            "op": "open_and_metadata",
+            "db": "synth_ipv6_32.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-DualStack",
+                    "description": {
+                        "en": "Synthetic IPv6 32-bit database"
+                    },
+                    "ip_version": 6,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 8,
+                    "node_count": 310,
+                    "record_size": 32,
+                    "search_tree_size": 2480
+                }
+            },
+            "notes": "IPv6 32-bit dual-stack database metadata."
+        },
+        {
+            "id": "metadata-empty-tree-optional-defaults",
+            "ability": "metadata.languages",
+            "op": "open_and_metadata",
+            "db": "synth_empty_tree.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 1,
+                    "build_epoch": "9223372036854775808",
+                    "database_type": "Synthetic-Empty",
+                    "description": {},
+                    "ip_version": 4,
+                    "languages": [],
+                    "node_byte_size": 6,
+                    "node_count": 0,
+                    "record_size": 24,
+                    "search_tree_size": 0
+                }
+            },
+            "notes": "node_count=0, minor_version=1, omitted languages & description default to empty, high-bit uint64 build_epoch (2^63)."
+        },
+        {
+            "id": "metadata-internal-pointers",
+            "ability": "metadata.pointers",
+            "op": "open_and_metadata",
+            "db": "synth_pointers.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-Pointers-Metadata",
+                    "description": {
+                        "en": "Synthetic-Pointers-Metadata"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 34,
+                    "record_size": 24,
+                    "search_tree_size": 204
+                }
+            },
+            "notes": "Metadata map with internal metadata-relative pointers for description key and value, plus decoy marker in data section."
+        }
+    ]
+}

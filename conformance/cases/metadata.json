@@ -1,0 +1,61 @@
+{
+  "group": "metadata",
+  "cases": [
+    {
+      "id": "metadata-ipv4-24",
+      "ability": "metadata.format_version",
+      "op": "open_and_metadata",
+      "db": "synth_ipv4_24.mmdb",
+      "notes": "IPv4 24-bit synthetic city database metadata including languages, description, derived sizes."
+    },
+    {
+      "id": "metadata-ipv4-28",
+      "ability": "metadata.record_size",
+      "op": "open_and_metadata",
+      "db": "synth_ipv4_28.mmdb",
+      "notes": "IPv4 28-bit synthetic city database metadata (node_byte_size = 7)."
+    },
+    {
+      "id": "metadata-ipv4-32",
+      "ability": "metadata.derived_sizes",
+      "op": "open_and_metadata",
+      "db": "synth_ipv4_32.mmdb",
+      "notes": "IPv4 32-bit synthetic city database metadata (node_byte_size = 8)."
+    },
+    {
+      "id": "metadata-ipv6-24",
+      "ability": "metadata.ip_version",
+      "op": "open_and_metadata",
+      "db": "synth_ipv6_24.mmdb",
+      "notes": "IPv6 24-bit dual-stack database metadata."
+    },
+    {
+      "id": "metadata-ipv6-28",
+      "ability": "metadata.ip_version",
+      "op": "open_and_metadata",
+      "db": "synth_ipv6_28.mmdb",
+      "notes": "IPv6 28-bit dual-stack database metadata."
+    },
+    {
+      "id": "metadata-ipv6-32",
+      "ability": "metadata.ip_version",
+      "op": "open_and_metadata",
+      "db": "synth_ipv6_32.mmdb",
+      "notes": "IPv6 32-bit dual-stack database metadata."
+    },
+    {
+      "id": "metadata-empty-tree-optional-defaults",
+      "ability": "metadata.languages",
+      "op": "open_and_metadata",
+      "db": "synth_empty_tree.mmdb",
+      "notes": "node_count=0, minor_version=1, omitted languages & description default to empty, high-bit uint64 build_epoch (2^63)."
+    },
+    {
+      "id": "metadata-internal-pointers",
+      "ability": "metadata.pointers",
+      "op": "open_and_metadata",
+      "db": "synth_pointers.mmdb",
+      "notes": "Metadata map with internal metadata-relative pointers for description key and value, plus decoy marker in data section."
+    }
+  ]
+}

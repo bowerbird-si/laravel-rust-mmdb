@@ -1,0 +1,149 @@
+{
+  "group": "lookup_ipv6",
+  "cases": [
+    {
+      "id": "ipv6-24-root-subnet",
+      "ability": "lookup.ipv6_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "2001:db8:abcd::1",
+      "notes": "Matches 2001:db8::/32."
+    },
+    {
+      "id": "ipv6-24-48-subnet",
+      "ability": "lookup.ipv6_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "2001:db8:1:99::5",
+      "notes": "Matches 2001:db8:1::/48."
+    },
+    {
+      "id": "ipv6-24-64-subnet",
+      "ability": "lookup.ipv6_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "2001:db8:1:2::1",
+      "notes": "Matches 2001:db8:1:2::/64."
+    },
+    {
+      "id": "ipv6-24-128-host",
+      "ability": "lookup.ipv6_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "2001:db8:1:2::42",
+      "notes": "Matches 2001:db8:1:2::42/128 exact host."
+    },
+    {
+      "id": "ipv6-24-not-found",
+      "ability": "lookup.ipv6_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "2001:db9::1",
+      "notes": "Not found outside 2001:db8::/32."
+    },
+    {
+      "id": "ipv6-24-ipv4-lookup",
+      "ability": "lookup.ipv4_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "192.0.2.55",
+      "notes": "IPv4 lookup in IPv6 tree returns IPv4 prefix_len (24)."
+    },
+    {
+      "id": "ipv6-24-ipv4-host",
+      "ability": "lookup.ipv4_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "203.0.113.7",
+      "notes": "IPv4 host lookup in IPv6 tree returns prefix_len 32."
+    },
+    {
+      "id": "ipv6-24-ipv4-not-found",
+      "ability": "lookup.ipv4_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "203.0.113.8",
+      "notes": "IPv4 not-found in IPv6 tree returns null and IPv4 prefix_len."
+    },
+    {
+      "id": "ipv6-24-v4-compat-v6-form",
+      "ability": "lookup.ipv6_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "::192.0.2.55",
+      "notes": "::192.0.2.55 looked up as IPv6 returns IPv6 prefix_len 120."
+    },
+    {
+      "id": "ipv6-24-v4-mapped-alias",
+      "ability": "lookup.ipv6_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "::ffff:192.0.2.55",
+      "notes": "::ffff:0:0/96 tree alias maps to IPv4 subtree with IPv6 prefix_len 120."
+    },
+    {
+      "id": "ipv6-24-6to4-alias",
+      "ability": "lookup.ipv6_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "2002:c000:0237::1",
+      "notes": "2002::/16 6to4 tree alias for 192.0.2.55 (0xc0000237) returns prefix_len 40."
+    },
+    {
+      "id": "ipv6-28-host",
+      "ability": "lookup.record_size_28",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_28.mmdb",
+      "ip": "2001:db8:1:2::42",
+      "notes": "28-bit IPv6 exact host lookup."
+    },
+    {
+      "id": "ipv6-28-ipv4-in-v6",
+      "ability": "lookup.record_size_28",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_28.mmdb",
+      "ip": "198.51.100.20",
+      "notes": "28-bit IPv4-in-IPv6 lookup."
+    },
+    {
+      "id": "ipv6-32-host",
+      "ability": "lookup.record_size_32",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_32.mmdb",
+      "ip": "2001:db8:1:2::42",
+      "notes": "32-bit IPv6 exact host lookup."
+    },
+    {
+      "id": "ipv6-32-ipv4-in-v6",
+      "ability": "lookup.record_size_32",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv6_32.mmdb",
+      "ip": "198.51.100.20",
+      "notes": "32-bit IPv4-in-IPv6 lookup."
+    },
+    {
+      "id": "ipv6-no-ipv4-tree-v4-query",
+      "ability": "lookup.ipv4_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_no_ipv4_tree.mmdb",
+      "ip": "192.0.2.1",
+      "notes": "IPv6 tree with ::/64 record and no IPv4 subtree: IPv4 query returns record with prefix_len=0."
+    },
+    {
+      "id": "ipv6-no-ipv4-tree-v6-query",
+      "ability": "lookup.ipv4_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_no_ipv4_tree.mmdb",
+      "ip": "::192.0.2.1",
+      "notes": "Same DB queried as IPv6 ::192.0.2.1 returns record with prefix_len=64."
+    },
+    {
+      "id": "ipv6-no-ipv4-tree-miss",
+      "ability": "lookup.ipv6_in_ipv6_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_no_ipv4_tree.mmdb",
+      "ip": "2001:db8::1",
+      "notes": "Miss outside ::/64 returns null and matched bit count."
+    }
+  ]
+}

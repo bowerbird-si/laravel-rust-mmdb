@@ -19,24 +19,295 @@ php = "8.4"
 "maxmind-db/reader" = "v1.15.0"
 
 [regenerate]
-setup = "install-php-extensions @composer >/dev/null"
+setup = "install-php-extensions gmp @composer >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 101
 source = "self"
 
 [parity]
 level = "partial"
 verified = 2026-12-16
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# Shared 45-row ability matrix covering maxmind-db/reader v1.15.0 observable behaviour.
+
+# --- Reader Lifecycle & Opening (5) ---
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of maxmind-db/reader"
+id = "reader.open_file"
+upstream = "Reader::__construct(string $database)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "reader.open_bytes"
+upstream = "Reader in-memory byte buffer opening (equivalent to Reader::__construct on bytes)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "reader.metadata"
+upstream = "Reader::metadata(): Metadata"
+status = "planned"
+core = true
+
+[[ability]]
+id = "reader.close"
+upstream = "Reader::close(): void"
+status = "planned"
+core = true
+
+[[ability]]
+id = "reader.reentrancy"
+upstream = "Reader concurrent / reentrant lookup handling"
+status = "planned"
+
+# --- Metadata (11) ---
+
+[[ability]]
+id = "metadata.format_version"
+upstream = "Metadata::$binaryFormatMajorVersion / $binaryFormatMinorVersion"
+status = "planned"
+core = true
+
+[[ability]]
+id = "metadata.database_type"
+upstream = "Metadata::$databaseType"
+status = "planned"
+core = true
+
+[[ability]]
+id = "metadata.ip_version"
+upstream = "Metadata::$ipVersion"
+status = "planned"
+core = true
+
+[[ability]]
+id = "metadata.record_size"
+upstream = "Metadata::$recordSize"
+status = "planned"
+core = true
+
+[[ability]]
+id = "metadata.node_count"
+upstream = "Metadata::$nodeCount"
+status = "planned"
+core = true
+
+[[ability]]
+id = "metadata.build_epoch"
+upstream = "Metadata::$buildEpoch"
+status = "planned"
+core = true
+
+[[ability]]
+id = "metadata.languages"
+upstream = "Metadata::$languages"
+status = "planned"
+core = true
+
+[[ability]]
+id = "metadata.description"
+upstream = "Metadata::$description"
+status = "planned"
+core = true
+
+[[ability]]
+id = "metadata.derived_sizes"
+upstream = "Metadata::$nodeByteSize / $searchTreeSize"
+status = "planned"
+core = true
+
+[[ability]]
+id = "metadata.pointers"
+upstream = "Pointers within the metadata section relative to metadata start"
+status = "planned"
+core = true
+
+[[ability]]
+id = "metadata.validation"
+upstream = "Metadata marker search (trailing 128 KiB) and field validation"
+status = "planned"
+core = true
+
+# --- Search Tree & IP Lookups (10) ---
+
+[[ability]]
+id = "lookup.get"
+upstream = "Reader::get(string $ipAddress)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "lookup.get_with_prefix_len"
+upstream = "Reader::getWithPrefixLen(string $ipAddress): array"
+status = "planned"
+core = true
+
+[[ability]]
+id = "lookup.record_size_24"
+upstream = "24-bit search tree node traversal (6-byte nodes)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "lookup.record_size_28"
+upstream = "28-bit search tree node traversal (7-byte nodes)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "lookup.record_size_32"
+upstream = "32-bit search tree node traversal (8-byte nodes)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "lookup.ipv4_in_ipv4_tree"
+upstream = "IPv4 lookup in an ip_version=4 search tree"
+status = "planned"
+core = true
+
+[[ability]]
+id = "lookup.ipv6_in_ipv6_tree"
+upstream = "IPv6 lookup in an ip_version=6 search tree (including alias prefixes)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "lookup.ipv4_in_ipv6_tree"
+upstream = "IPv4 lookup in an ip_version=6 search tree (::/96 subtree and no-IPv4-tree fallback)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "lookup.ipv6_in_ipv4_error"
+upstream = "IPv6 lookup rejected on an ip_version=4 database"
+status = "planned"
+core = true
+
+[[ability]]
+id = "lookup.invalid_ip_error"
+upstream = "Invalid IP address rejected by get() and getWithPrefixLen()"
+status = "planned"
+core = true
+
+# --- Data Section Decoder (15) ---
+
+[[ability]]
+id = "decoder.pointer"
+upstream = "Decoder type 1 (pointer: 11/19/27/32-bit encodings, keys and values)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.utf8_string"
+upstream = "Decoder type 2 (UTF-8 string)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.double"
+upstream = "Decoder type 3 (IEEE-754 binary64 double)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.bytes"
+upstream = "Decoder type 4 (raw bytes)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.uint16"
+upstream = "Decoder type 5 (unsigned 16-bit integer)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.uint32"
+upstream = "Decoder type 6 (unsigned 32-bit integer)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.map"
+upstream = "Decoder type 7 (key-value map with UTF-8 string keys)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.int32"
+upstream = "Decoder extended type 8 (signed 32-bit two's complement integer)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.uint64"
+upstream = "Decoder extended type 9 (unsigned 64-bit integer)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.uint128"
+upstream = "Decoder extended type 10 (unsigned 128-bit integer)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.array"
+upstream = "Decoder extended type 11 (ordered array)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.boolean"
+upstream = "Decoder extended type 14 (boolean)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.float"
+upstream = "Decoder extended type 15 (IEEE-754 binary32 float)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.extended_size"
+upstream = "Decoder control-byte size extensions (29/30/31 -> up to 16,843,036)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "decoder.invalid_types_and_sizes"
+upstream = "Decoder rejection of deprecated/unknown types, bad widths, and truncated data"
+status = "planned"
+core = true
+
+# --- Resource Limits & Corrupt Database Defence (4) ---
+
+[[ability]]
+id = "security.max_depth"
+upstream = "Decoder maximum nesting depth bound (512 across containers and pointers)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "security.max_values"
+upstream = "Decoder maximum decoded value count bound (65,536 flat rule)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "security.max_payload_bytes"
+upstream = "Decoder maximum expanded string/bytes payload bound (2 MiB)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "security.corrupt_tree_and_pointers"
+upstream = "Corrupt search trees, separator pointers, out-of-range pointers, and pointer-to-pointer chains"
 status = "planned"
 core = true

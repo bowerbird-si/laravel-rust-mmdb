@@ -1,0 +1,80 @@
+{
+    "generated_by": {
+        "format_version": 1,
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "maxmind-db/reader": "v1.15.0"
+        },
+        "extensions": {
+            "gmp": "8.4.27",
+            "maxminddb": "absent"
+        }
+    },
+    "group": "pointers",
+    "cases": [
+        {
+            "id": "pointer-ss0-key-value-and-decoy-marker",
+            "ability": "decoder.pointer",
+            "op": "get",
+            "db": "synth_pointers.mmdb",
+            "ip": "192.0.2.10",
+            "bytes_fields": [
+                "decoy"
+            ],
+            "expected": {
+                "status": "ok",
+                "record": {
+                    "decoy": {
+                        "$bytes_hex": "6465636f7920abcdef4d61784d696e642e636f6d20696e736964652064617461"
+                    },
+                    "shared_region": "Northwind"
+                }
+            },
+            "notes": "SS=0 (11-bit) pointers for map key, string value, and bytes field containing decoy metadata marker."
+        },
+        {
+            "id": "pointer-ss1-19bit-offset",
+            "ability": "decoder.pointer",
+            "op": "get",
+            "db": "synth_pointers.mmdb",
+            "ip": "192.0.2.11",
+            "expected": {
+                "status": "ok",
+                "record": {
+                    "place": "Silverton-Far-SS1",
+                    "shared_region": "Northwind"
+                }
+            },
+            "notes": "SS=1 (19-bit + 2048) pointer resolving past 2048 bytes in data section."
+        },
+        {
+            "id": "pointer-ss3-32bit-offset",
+            "ability": "decoder.pointer",
+            "op": "get",
+            "db": "synth_pointers.mmdb",
+            "ip": "192.0.2.12",
+            "expected": {
+                "status": "ok",
+                "record": {
+                    "shared_region": "Northwind"
+                }
+            },
+            "notes": "SS=3 (32-bit direct) pointer resolving key and value."
+        },
+        {
+            "id": "pointer-ss2-27bit-offset",
+            "ability": "decoder.pointer",
+            "op": "get",
+            "db": "synth_pointer_ss2.mmdb",
+            "ip": "198.51.100.2",
+            "expected": {
+                "status": "ok",
+                "record": {
+                    "place": "Veridia-Far-SS2"
+                }
+            },
+            "notes": "SS=2 (27-bit + 526336) pointer resolving past 526,336 bytes in data section."
+        }
+    ]
+}

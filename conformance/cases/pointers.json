@@ -1,0 +1,38 @@
+{
+  "group": "pointers",
+  "cases": [
+    {
+      "id": "pointer-ss0-key-value-and-decoy-marker",
+      "ability": "decoder.pointer",
+      "op": "get",
+      "db": "synth_pointers.mmdb",
+      "ip": "192.0.2.10",
+      "bytes_fields": ["decoy"],
+      "notes": "SS=0 (11-bit) pointers for map key, string value, and bytes field containing decoy metadata marker."
+    },
+    {
+      "id": "pointer-ss1-19bit-offset",
+      "ability": "decoder.pointer",
+      "op": "get",
+      "db": "synth_pointers.mmdb",
+      "ip": "192.0.2.11",
+      "notes": "SS=1 (19-bit + 2048) pointer resolving past 2048 bytes in data section."
+    },
+    {
+      "id": "pointer-ss3-32bit-offset",
+      "ability": "decoder.pointer",
+      "op": "get",
+      "db": "synth_pointers.mmdb",
+      "ip": "192.0.2.12",
+      "notes": "SS=3 (32-bit direct) pointer resolving key and value."
+    },
+    {
+      "id": "pointer-ss2-27bit-offset",
+      "ability": "decoder.pointer",
+      "op": "get",
+      "db": "synth_pointer_ss2.mmdb",
+      "ip": "198.51.100.2",
+      "notes": "SS=2 (27-bit + 526336) pointer resolving past 526,336 bytes in data section."
+    }
+  ]
+}

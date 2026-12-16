@@ -5,6 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "ext-gmp": "*",
         "maxmind-db/reader": "v1.15.0"
     },
     "config": {

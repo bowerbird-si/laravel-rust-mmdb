@@ -1,0 +1,71 @@
+{
+    "format_version": 1,
+    "generated_by": {
+        "format_version": 1,
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "maxmind-db/reader": "v1.15.0"
+        },
+        "extensions": {
+            "gmp": "8.4.27",
+            "maxminddb": "absent"
+        }
+    },
+    "dbs": [
+        "broken_bad_double_size.mmdb",
+        "broken_bad_float_size.mmdb",
+        "broken_container_ptr_cycle.mmdb",
+        "broken_data_oob_ptr.mmdb",
+        "broken_deprecated_container_type.mmdb",
+        "broken_deprecated_end_marker_type.mmdb",
+        "broken_depth_513.mmdb",
+        "broken_extended_type_zero.mmdb",
+        "broken_marker_too_far.mmdb",
+        "broken_metadata_bad_ip_version.mmdb",
+        "broken_metadata_bad_languages.mmdb",
+        "broken_metadata_bad_record_size.mmdb",
+        "broken_metadata_missing_node_count.mmdb",
+        "broken_metadata_not_map.mmdb",
+        "broken_metadata_payload_limit.mmdb",
+        "broken_no_marker.mmdb",
+        "broken_non_string_map_key.mmdb",
+        "broken_oversized_int32.mmdb",
+        "broken_oversized_uint.mmdb",
+        "broken_payload_header_over.mmdb",
+        "broken_payload_limit_bytes.mmdb",
+        "broken_payload_limit_str.mmdb",
+        "broken_ptr_chain_depth_514.mmdb",
+        "broken_ptr_to_ptr.mmdb",
+        "broken_self_ptr.mmdb",
+        "broken_tree_cycle.mmdb",
+        "broken_tree_oob_ptr.mmdb",
+        "broken_tree_separator_ptr.mmdb",
+        "broken_truncated_string.mmdb",
+        "broken_unknown_type.mmdb",
+        "broken_value_limit_fanout.mmdb",
+        "broken_value_limit_over_array.mmdb",
+        "broken_value_limit_over_map.mmdb",
+        "synth_all_types.mmdb",
+        "synth_empty_tree.mmdb",
+        "synth_ipv4_24.mmdb",
+        "synth_ipv4_28.mmdb",
+        "synth_ipv4_32.mmdb",
+        "synth_ipv6_24.mmdb",
+        "synth_ipv6_28.mmdb",
+        "synth_ipv6_32.mmdb",
+        "synth_limits_ok.mmdb",
+        "synth_no_ipv4_tree.mmdb",
+        "synth_pointer_ss2.mmdb",
+        "synth_pointers.mmdb"
+    ],
+    "files": {
+        "data_types.json": 7,
+        "errors_and_limits.json": 50,
+        "lookup_ipv4.json": 14,
+        "lookup_ipv6.json": 18,
+        "metadata.json": 8,
+        "pointers.json": 4
+    },
+    "total_cases": 101
+}

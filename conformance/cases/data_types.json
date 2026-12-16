@@ -1,0 +1,63 @@
+{
+  "group": "data_types",
+  "cases": [
+    {
+      "id": "types-all-populated",
+      "ability": "decoder.utf8_string",
+      "op": "get",
+      "db": "synth_all_types.mmdb",
+      "ip": "192.0.2.1",
+      "bytes_fields": ["bytes"],
+      "notes": "All 12 MMDB data types populated with typical, negative, unicode, non-UTF-8 bytes, high-bit uint64, and uint128 values."
+    },
+    {
+      "id": "types-all-zeros-and-empty",
+      "ability": "decoder.uint128",
+      "op": "get",
+      "db": "synth_all_types.mmdb",
+      "ip": "192.0.2.2",
+      "bytes_fields": ["bytes"],
+      "notes": "All data types encoded with zero/empty payloads (0-byte integers, empty string, empty bytes, 0.0 float/double, false, empty map/array)."
+    },
+    {
+      "id": "types-special-floats",
+      "ability": "decoder.double",
+      "op": "get",
+      "db": "synth_all_types.mmdb",
+      "ip": "192.0.2.3",
+      "notes": "Positive and negative infinity for IEEE-754 double and float."
+    },
+    {
+      "id": "types-extended-sizes",
+      "ability": "decoder.extended_size",
+      "op": "get_extended_sizes_summary",
+      "db": "synth_all_types.mmdb",
+      "ip": "192.0.2.4",
+      "notes": "Verifies size encodings <29 (28), code 29 (29, 284, array 32, map 30), code 30 (285, bytes 300), and code 31 (65,821)."
+    },
+    {
+      "id": "types-root-string",
+      "ability": "decoder.utf8_string",
+      "op": "get",
+      "db": "synth_all_types.mmdb",
+      "ip": "192.0.2.5",
+      "notes": "Top-level scalar UTF-8 string record."
+    },
+    {
+      "id": "types-root-array",
+      "ability": "decoder.array",
+      "op": "get",
+      "db": "synth_all_types.mmdb",
+      "ip": "192.0.2.6",
+      "notes": "Top-level array record."
+    },
+    {
+      "id": "types-root-uint32",
+      "ability": "decoder.uint32",
+      "op": "get",
+      "db": "synth_all_types.mmdb",
+      "ip": "192.0.2.7",
+      "notes": "Top-level uint32 record."
+    }
+  ]
+}

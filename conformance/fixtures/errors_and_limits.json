@@ -1,0 +1,731 @@
+{
+    "generated_by": {
+        "format_version": 1,
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "maxmind-db/reader": "v1.15.0"
+        },
+        "extensions": {
+            "gmp": "8.4.27",
+            "maxminddb": "absent"
+        }
+    },
+    "group": "errors_and_limits",
+    "cases": [
+        {
+            "id": "error-missing-file",
+            "ability": "reader.open_file",
+            "op": "open_missing_file",
+            "db": "does_not_exist_synthetic.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "InvalidArgumentException",
+                "error_category": "invalid_argument",
+                "message": "The file \"dbs/does_not_exist_synthetic.mmdb\" does not exist or is not readable."
+            },
+            "notes": "Opening a non-existent file fails."
+        },
+        {
+            "id": "error-open-directory",
+            "ability": "reader.open_file",
+            "op": "open_directory",
+            "db": ".",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Error opening database file (dbs). Is this a valid MaxMind DB file?"
+            },
+            "notes": "Opening a directory path fails with InvalidDatabase."
+        },
+        {
+            "id": "error-closed-get",
+            "ability": "reader.close",
+            "op": "close_then_get",
+            "db": "synth_ipv4_24.mmdb",
+            "ip": "192.0.2.10",
+            "expected": {
+                "status": "error",
+                "error_class": "BadMethodCallException",
+                "error_category": "closed_reader",
+                "message": "Attempt to read from a closed MaxMind DB."
+            },
+            "notes": "Calling get() after close() fails with closed-reader error."
+        },
+        {
+            "id": "error-closed-metadata",
+            "ability": "reader.metadata",
+            "op": "close_then_metadata",
+            "db": "synth_ipv4_24.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "BadMethodCallException",
+                "error_category": "closed_reader",
+                "message": "Attempt to read from a closed MaxMind DB."
+            },
+            "notes": "Calling metadata() after close() fails with closed-reader error."
+        },
+        {
+            "id": "error-double-close",
+            "ability": "reader.close",
+            "op": "double_close",
+            "db": "synth_ipv4_24.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "BadMethodCallException",
+                "error_category": "closed_reader",
+                "message": "Attempt to close a closed MaxMind DB."
+            },
+            "notes": "Calling close() twice fails with closed-reader error."
+        },
+        {
+            "id": "error-ipv6-in-ipv4-db",
+            "ability": "lookup.ipv6_in_ipv4_error",
+            "op": "get",
+            "db": "synth_ipv4_24.mmdb",
+            "ip": "2001:db8::1",
+            "expected": {
+                "status": "error",
+                "error_class": "InvalidArgumentException",
+                "error_category": "invalid_argument",
+                "message": "Error looking up 2001:db8::1. You attempted to look up an IPv6 address in an IPv4-only database."
+            },
+            "notes": "IPv6 lookup on IPv4-only database fails."
+        },
+        {
+            "id": "error-ipv4-mapped-v6-in-ipv4-db",
+            "ability": "lookup.ipv6_in_ipv4_error",
+            "op": "get",
+            "db": "synth_ipv4_24.mmdb",
+            "ip": "::ffff:192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "InvalidArgumentException",
+                "error_category": "invalid_argument",
+                "message": "Error looking up ::ffff:192.0.2.1. You attempted to look up an IPv6 address in an IPv4-only database."
+            },
+            "notes": "IPv4-mapped IPv6 address is an IPv6 address and fails on IPv4-only database."
+        },
+        {
+            "id": "error-invalid-ip-text",
+            "ability": "lookup.invalid_ip_error",
+            "op": "get",
+            "db": "synth_ipv6_24.mmdb",
+            "ip": "not_an_ip",
+            "expected": {
+                "status": "error",
+                "error_class": "InvalidArgumentException",
+                "error_category": "invalid_argument",
+                "message": "The value \"not_an_ip\" is not a valid IP address."
+            },
+            "notes": "Non-IP text fails with invalid IP error."
+        },
+        {
+            "id": "error-invalid-ip-empty",
+            "ability": "lookup.invalid_ip_error",
+            "op": "get",
+            "db": "synth_ipv6_24.mmdb",
+            "ip": "",
+            "expected": {
+                "status": "error",
+                "error_class": "InvalidArgumentException",
+                "error_category": "invalid_argument",
+                "message": "The value \"\" is not a valid IP address."
+            },
+            "notes": "Empty string fails with invalid IP error."
+        },
+        {
+            "id": "error-invalid-ip-cidr",
+            "ability": "lookup.invalid_ip_error",
+            "op": "get",
+            "db": "synth_ipv6_24.mmdb",
+            "ip": "192.0.2.1/24",
+            "expected": {
+                "status": "error",
+                "error_class": "InvalidArgumentException",
+                "error_category": "invalid_argument",
+                "message": "The value \"192.0.2.1/24\" is not a valid IP address."
+            },
+            "notes": "CIDR notation fails with invalid IP error."
+        },
+        {
+            "id": "error-invalid-ip-whitespace",
+            "ability": "lookup.invalid_ip_error",
+            "op": "get",
+            "db": "synth_ipv6_24.mmdb",
+            "ip": " 192.0.2.1 ",
+            "expected": {
+                "status": "error",
+                "error_class": "InvalidArgumentException",
+                "error_category": "invalid_argument",
+                "message": "The value \" 192.0.2.1 \" is not a valid IP address."
+            },
+            "notes": "Leading/trailing whitespace fails with invalid IP error."
+        },
+        {
+            "id": "error-no-metadata-marker",
+            "ability": "metadata.validation",
+            "op": "open_and_metadata",
+            "db": "broken_no_marker.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Error opening database file (dbs/broken_no_marker.mmdb). Is this a valid MaxMind DB file?"
+            },
+            "notes": "File without metadata marker fails on open."
+        },
+        {
+            "id": "error-marker-past-128kib",
+            "ability": "metadata.validation",
+            "op": "open_and_metadata",
+            "db": "broken_marker_too_far.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Error opening database file (dbs/broken_marker_too_far.mmdb). Is this a valid MaxMind DB file?"
+            },
+            "notes": "Metadata marker located more than 128 KiB before EOF fails on open."
+        },
+        {
+            "id": "error-metadata-not-map",
+            "ability": "metadata.validation",
+            "op": "open_and_metadata",
+            "db": "broken_metadata_not_map.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The database metadata must be a map."
+            },
+            "notes": "Non-map metadata root fails on open."
+        },
+        {
+            "id": "error-metadata-bad-record-size",
+            "ability": "metadata.record_size",
+            "op": "open_and_metadata",
+            "db": "broken_metadata_bad_record_size.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Metadata record_size must be 24, 28, or 32."
+            },
+            "notes": "Unsupported record_size=16 fails on open."
+        },
+        {
+            "id": "error-metadata-bad-ip-version",
+            "ability": "metadata.ip_version",
+            "op": "open_and_metadata",
+            "db": "broken_metadata_bad_ip_version.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Metadata ip_version must be 4 or 6."
+            },
+            "notes": "Unsupported ip_version=5 fails on open."
+        },
+        {
+            "id": "error-metadata-missing-node-count",
+            "ability": "metadata.validation",
+            "op": "open_and_metadata",
+            "db": "broken_metadata_missing_node_count.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Metadata field node_count must be an unsigned integer."
+            },
+            "notes": "Missing required node_count fails on open."
+        },
+        {
+            "id": "error-metadata-bad-languages",
+            "ability": "metadata.languages",
+            "op": "open_and_metadata",
+            "db": "broken_metadata_bad_languages.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Metadata field languages must contain only strings."
+            },
+            "notes": "Non-string entry in metadata languages array fails on open."
+        },
+        {
+            "id": "error-metadata-payload-limit",
+            "ability": "security.max_payload_bytes",
+            "op": "open_and_metadata",
+            "db": "broken_metadata_payload_limit.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum payload size"
+            },
+            "notes": "Metadata exceeding 2 MiB payload via internal pointers fails on open."
+        },
+        {
+            "id": "error-tree-cycle",
+            "ability": "security.corrupt_tree_and_pointers",
+            "op": "get",
+            "db": "broken_tree_cycle.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Invalid or corrupt database. Maximum search depth reached without finding a leaf node"
+            },
+            "notes": "Search tree cycle reaches max depth without leaf and fails."
+        },
+        {
+            "id": "error-tree-separator-pointer",
+            "ability": "security.corrupt_tree_and_pointers",
+            "op": "get",
+            "db": "broken_tree_separator_ptr.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Something went horribly wrong in the decoder. An extended type resolved to a type number < 8 (7)"
+            },
+            "notes": "Search tree record in [node_count+1, node_count+15] separator range fails."
+        },
+        {
+            "id": "error-tree-oob-pointer",
+            "ability": "security.corrupt_tree_and_pointers",
+            "op": "get",
+            "db": "broken_tree_oob_ptr.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file's search tree is corrupt"
+            },
+            "notes": "Search tree data pointer past EOF fails."
+        },
+        {
+            "id": "error-data-oob-pointer",
+            "ability": "security.corrupt_tree_and_pointers",
+            "op": "get",
+            "db": "broken_data_oob_ptr.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file contains bad data"
+            },
+            "notes": "Data section pointer past EOF fails."
+        },
+        {
+            "id": "error-pointer-to-pointer",
+            "ability": "security.corrupt_tree_and_pointers",
+            "op": "get",
+            "db": "broken_ptr_to_ptr.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file contains a pointer to another pointer"
+            },
+            "notes": "Direct pointer-to-pointer is illegal and fails."
+        },
+        {
+            "id": "error-self-pointer",
+            "ability": "security.corrupt_tree_and_pointers",
+            "op": "get",
+            "db": "broken_self_ptr.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file contains a pointer to another pointer"
+            },
+            "notes": "Self-pointing pointer fails immediately."
+        },
+        {
+            "id": "error-container-pointer-cycle",
+            "ability": "security.max_depth",
+            "op": "get",
+            "db": "broken_container_ptr_cycle.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum depth"
+            },
+            "notes": "Array containing pointer back to itself hits max depth limit."
+        },
+        {
+            "id": "limit-depth-512-ok",
+            "ability": "security.max_depth",
+            "op": "get_nested_array_depth",
+            "db": "synth_limits_ok.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "summary": {
+                    "array_depth": 512,
+                    "leaf": 0
+                }
+            },
+            "notes": "512 nested arrays (exact max_depth) succeeds."
+        },
+        {
+            "id": "limit-ptr-chain-depth-512-ok",
+            "ability": "security.max_depth",
+            "op": "get_nested_array_depth",
+            "db": "synth_limits_ok.mmdb",
+            "ip": "192.0.2.2",
+            "expected": {
+                "status": "ok",
+                "summary": {
+                    "array_depth": 256,
+                    "leaf": 7
+                }
+            },
+            "notes": "256 arrays joined by 256 pointers (depth 512) succeeds."
+        },
+        {
+            "id": "error-depth-513-over",
+            "ability": "security.max_depth",
+            "op": "get",
+            "db": "broken_depth_513.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum depth"
+            },
+            "notes": "513 nested arrays exceeds max_depth and fails."
+        },
+        {
+            "id": "error-ptr-chain-depth-514-over",
+            "ability": "security.max_depth",
+            "op": "get",
+            "db": "broken_ptr_chain_depth_514.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum depth"
+            },
+            "notes": "257 arrays joined by 257 pointers exceeds max_depth and fails."
+        },
+        {
+            "id": "limit-values-65536-ok-twice",
+            "ability": "security.max_values",
+            "op": "get_array_limit_ok",
+            "db": "synth_limits_ok.mmdb",
+            "ip": "192.0.2.3",
+            "expected": {
+                "status": "ok",
+                "summary": {
+                    "first_len": 65535,
+                    "second_len": 65535,
+                    "equal": true,
+                    "first_elem": 0,
+                    "last_elem": 0
+                }
+            },
+            "notes": "65,535-element array (65,536 values including root) succeeds twice on the same reader."
+        },
+        {
+            "id": "limit-values-reset-after-error",
+            "ability": "security.max_values",
+            "op": "error_then_array_limit_ok",
+            "db": "synth_limits_ok.mmdb",
+            "error_ip": "192.0.2.10",
+            "ok_ip": "192.0.2.3",
+            "expected": {
+                "status": "ok",
+                "first_error": {
+                    "status": "error",
+                    "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                    "error_category": "invalid_database",
+                    "message": "The MaxMind DB file exceeds the maximum number of values"
+                },
+                "second_summary": {
+                    "len": 65535,
+                    "first_elem": 0,
+                    "last_elem": 0
+                }
+            },
+            "notes": "Failed over-value lookup resets budget so subsequent 65,536-value lookup succeeds."
+        },
+        {
+            "id": "error-value-limit-fanout",
+            "ability": "security.max_values",
+            "op": "get",
+            "db": "broken_value_limit_fanout.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum number of values"
+            },
+            "notes": "2^40 pointer fan-out DAG rejected by max_values limit."
+        },
+        {
+            "id": "error-value-limit-array-header",
+            "ability": "security.max_values",
+            "op": "get",
+            "db": "broken_value_limit_over_array.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum number of values"
+            },
+            "notes": "Truncated header declaring 65,536 array elements rejected before reading elements."
+        },
+        {
+            "id": "error-value-limit-map-header",
+            "ability": "security.max_values",
+            "op": "get",
+            "db": "broken_value_limit_over_map.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum number of values"
+            },
+            "notes": "Truncated header declaring 32,768 map pairs (65,537 values) rejected before reading entries."
+        },
+        {
+            "id": "limit-payload-2mib-ok",
+            "ability": "security.max_payload_bytes",
+            "op": "get_payload_limit_ok",
+            "db": "synth_limits_ok.mmdb",
+            "ip": "192.0.2.4",
+            "expected": {
+                "status": "ok",
+                "summary": {
+                    "array_len": 33,
+                    "total_bytes": 2097152,
+                    "first_len": 65535,
+                    "last_len": 32
+                }
+            },
+            "notes": "Exact 2 MiB (2,097,152 bytes) via pointers succeeds."
+        },
+        {
+            "id": "limit-payload-reset-after-error",
+            "ability": "security.max_payload_bytes",
+            "op": "error_then_payload_limit_ok",
+            "db": "synth_limits_ok.mmdb",
+            "error_ip": "192.0.2.11",
+            "ok_ip": "192.0.2.4",
+            "expected": {
+                "status": "ok",
+                "first_error": {
+                    "status": "error",
+                    "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                    "error_category": "invalid_database",
+                    "message": "The MaxMind DB file exceeds the maximum payload size"
+                },
+                "second_summary": {
+                    "array_len": 33,
+                    "total_bytes": 2097152
+                }
+            },
+            "notes": "Failed over-payload lookup resets byte budget so subsequent 2 MiB lookup succeeds."
+        },
+        {
+            "id": "error-payload-limit-string-over",
+            "ability": "security.max_payload_bytes",
+            "op": "get",
+            "db": "broken_payload_limit_str.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum payload size"
+            },
+            "notes": "UTF-8 string amplification of 2 MiB + 1 byte via pointers rejected."
+        },
+        {
+            "id": "error-payload-limit-bytes-over",
+            "ability": "security.max_payload_bytes",
+            "op": "get",
+            "db": "broken_payload_limit_bytes.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum payload size"
+            },
+            "notes": "Bytes amplification of 2 MiB + 1 byte via pointers rejected."
+        },
+        {
+            "id": "error-payload-header-over",
+            "ability": "security.max_payload_bytes",
+            "op": "get",
+            "db": "broken_payload_header_over.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum payload size"
+            },
+            "notes": "Header declaring 2,097,153-byte string with no payload rejected by payload limit before read."
+        },
+        {
+            "id": "error-bad-double-size",
+            "ability": "decoder.invalid_types_and_sizes",
+            "op": "get",
+            "db": "broken_bad_double_size.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file's data section contains bad data (unknown data type or corrupt data)"
+            },
+            "notes": "Double field with 4-byte size instead of 8 fails."
+        },
+        {
+            "id": "error-bad-float-size",
+            "ability": "decoder.invalid_types_and_sizes",
+            "op": "get",
+            "db": "broken_bad_float_size.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file's data section contains bad data (unknown data type or corrupt data)"
+            },
+            "notes": "Float field with 8-byte size instead of 4 fails."
+        },
+        {
+            "id": "error-oversized-int32",
+            "ability": "decoder.invalid_types_and_sizes",
+            "op": "get",
+            "db": "broken_oversized_int32.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file's data section contains bad data (unknown data type or corrupt data)"
+            },
+            "notes": "Int32 field with 5-byte size fails."
+        },
+        {
+            "id": "error-oversized-uint",
+            "ability": "decoder.invalid_types_and_sizes",
+            "op": "get",
+            "db": "broken_oversized_uint.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file's data section contains bad data (unknown data type or corrupt data)"
+            },
+            "notes": "Uint32 declaring 17 bytes rejected before reading payload."
+        },
+        {
+            "id": "error-extended-type-zero",
+            "ability": "decoder.invalid_types_and_sizes",
+            "op": "get",
+            "db": "broken_extended_type_zero.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Something went horribly wrong in the decoder. An extended type resolved to a type number < 8 (7)"
+            },
+            "notes": "Extended type byte 0 (resolves to 7 < 8) fails."
+        },
+        {
+            "id": "error-deprecated-container-type",
+            "ability": "decoder.invalid_types_and_sizes",
+            "op": "get",
+            "db": "broken_deprecated_container_type.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Unknown or unexpected type: 12"
+            },
+            "notes": "Deprecated type 12 (data cache container) fails."
+        },
+        {
+            "id": "error-deprecated-end-marker-type",
+            "ability": "decoder.invalid_types_and_sizes",
+            "op": "get",
+            "db": "broken_deprecated_end_marker_type.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Unknown or unexpected type: 13"
+            },
+            "notes": "Deprecated type 13 (end marker) fails."
+        },
+        {
+            "id": "error-unknown-type",
+            "ability": "decoder.invalid_types_and_sizes",
+            "op": "get",
+            "db": "broken_unknown_type.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Unknown or unexpected type: 17"
+            },
+            "notes": "Unknown type 17 fails."
+        },
+        {
+            "id": "error-non-string-map-key",
+            "ability": "decoder.map",
+            "op": "get",
+            "db": "broken_non_string_map_key.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "A map key must be a string."
+            },
+            "notes": "Map with uint16 key instead of UTF-8 string fails."
+        },
+        {
+            "id": "error-truncated-string",
+            "ability": "decoder.invalid_types_and_sizes",
+            "op": "get",
+            "db": "broken_truncated_string.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file contains bad data"
+            },
+            "notes": "Truncated string payload extending past EOF fails."
+        }
+    ]
+}

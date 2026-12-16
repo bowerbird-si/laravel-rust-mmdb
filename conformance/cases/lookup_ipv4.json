@@ -1,0 +1,117 @@
+{
+  "group": "lookup_ipv4",
+  "cases": [
+    {
+      "id": "ipv4-24-base-subnet",
+      "ability": "lookup.record_size_24",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_24.mmdb",
+      "ip": "192.0.2.10",
+      "notes": "Matches 192.0.2.0/24 (lower half before 192.0.2.128/25 override -> prefix_len 25 or 24)."
+    },
+    {
+      "id": "ipv4-24-more-specific-subnet",
+      "ability": "lookup.get_with_prefix_len",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_24.mmdb",
+      "ip": "192.0.2.200",
+      "notes": "Matches 192.0.2.128/25 override."
+    },
+    {
+      "id": "ipv4-24-host-override",
+      "ability": "lookup.ipv4_in_ipv4_tree",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_24.mmdb",
+      "ip": "192.0.2.129",
+      "notes": "Matches 192.0.2.129/32 exact host override."
+    },
+    {
+      "id": "ipv4-24-second-range",
+      "ability": "lookup.get",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_24.mmdb",
+      "ip": "198.51.100.15",
+      "notes": "Matches 198.51.100.0/28."
+    },
+    {
+      "id": "ipv4-24-third-range",
+      "ability": "lookup.get",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_24.mmdb",
+      "ip": "203.0.113.100",
+      "notes": "Matches 203.0.113.64/26."
+    },
+    {
+      "id": "ipv4-24-not-found-adjacent",
+      "ability": "lookup.get_with_prefix_len",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_24.mmdb",
+      "ip": "198.51.100.200",
+      "notes": "Not found inside 198.51.100.0/24 outside /28."
+    },
+    {
+      "id": "ipv4-24-not-found-other",
+      "ability": "lookup.get_with_prefix_len",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_24.mmdb",
+      "ip": "203.0.113.1",
+      "notes": "Not found before 203.0.113.64/26."
+    },
+    {
+      "id": "ipv4-28-base-subnet",
+      "ability": "lookup.record_size_28",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_28.mmdb",
+      "ip": "192.0.2.10",
+      "notes": "28-bit node layout lookup."
+    },
+    {
+      "id": "ipv4-28-host-override",
+      "ability": "lookup.record_size_28",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_28.mmdb",
+      "ip": "192.0.2.129",
+      "notes": "28-bit node layout exact host lookup."
+    },
+    {
+      "id": "ipv4-28-not-found",
+      "ability": "lookup.record_size_28",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_28.mmdb",
+      "ip": "203.0.113.1",
+      "notes": "28-bit node layout not-found."
+    },
+    {
+      "id": "ipv4-32-base-subnet",
+      "ability": "lookup.record_size_32",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_32.mmdb",
+      "ip": "192.0.2.10",
+      "notes": "32-bit node layout lookup."
+    },
+    {
+      "id": "ipv4-32-host-override",
+      "ability": "lookup.record_size_32",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_32.mmdb",
+      "ip": "192.0.2.129",
+      "notes": "32-bit node layout exact host lookup."
+    },
+    {
+      "id": "ipv4-32-not-found",
+      "ability": "lookup.record_size_32",
+      "op": "get_with_prefix_len",
+      "db": "synth_ipv4_32.mmdb",
+      "ip": "203.0.113.1",
+      "notes": "32-bit node layout not-found."
+    },
+    {
+      "id": "ipv4-empty-tree-lookup",
+      "ability": "metadata.node_count",
+      "op": "get_with_prefix_len",
+      "db": "synth_empty_tree.mmdb",
+      "ip": "192.0.2.1",
+      "notes": "node_count=0 empty tree returns null with prefix_len=0."
+    }
+  ]
+}
