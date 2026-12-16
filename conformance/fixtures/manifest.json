@@ -55,6 +55,7 @@
         "synth_ipv6_28.mmdb",
         "synth_ipv6_32.mmdb",
         "synth_limits_ok.mmdb",
+        "synth_major_v3.mmdb",
         "synth_no_ipv4_tree.mmdb",
         "synth_pointer_ss2.mmdb",
         "synth_pointers.mmdb"
@@ -64,8 +65,8 @@
         "errors_and_limits.json": 50,
         "lookup_ipv4.json": 14,
         "lookup_ipv6.json": 18,
-        "metadata.json": 8,
+        "metadata.json": 10,
         "pointers.json": 4
     },
-    "total_cases": 101
+    "total_cases": 103
 }

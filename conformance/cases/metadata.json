@@ -56,6 +56,21 @@
       "op": "open_and_metadata",
       "db": "synth_pointers.mmdb",
       "notes": "Metadata map with internal metadata-relative pointers for description key and value, plus decoy marker in data section."
+    },
+    {
+      "id": "metadata-major-version-non-2",
+      "ability": "metadata.format_version",
+      "op": "open_and_metadata",
+      "db": "synth_major_v3.mmdb",
+      "notes": "Database with binary_format_major_version=3 and binary_format_minor_version=2 opens and reports version fields."
+    },
+    {
+      "id": "metadata-major-version-non-2-lookup",
+      "ability": "metadata.format_version",
+      "op": "get_with_prefix_len",
+      "db": "synth_major_v3.mmdb",
+      "ip": "192.0.2.1",
+      "notes": "Lookup succeeds on a structurally valid database with binary_format_major_version=3."
     }
   ]
 }

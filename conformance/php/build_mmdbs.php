@@ -677,6 +677,19 @@ function buildAllSyntheticMmdbs(string $outputDir): array
         'build_epoch' => ['t' => 'u64', 'v' => '9223372036854775808'], // 2^63 > signed i64 max
     ]));
 
+    // 4b. Non-2 binary_format_major_version (major=3, minor=2) with a valid IPv4 record.
+    $b = new MmdbTreeBuilder(4, 24);
+    $recMajorV3 = $b->appendTyped([
+        't' => 'map',
+        'v' => ['label' => ['t' => 'str', 'v' => 'major-v3-ok']],
+    ]);
+    $b->insertCidrData('192.0.2.1/32', $recMajorV3);
+    $write('synth_major_v3.mmdb', $b->buildDatabase([
+        'binary_format_major_version' => ['t' => 'u16', 'v' => 3],
+        'binary_format_minor_version' => ['t' => 'u16', 'v' => 2],
+        'database_type' => ['t' => 'str', 'v' => 'Synthetic-MajorV3'],
+    ]));
+
     // 5. All data types, zeros, maxima, negative ints, special floats, extended sizes, root scalars.
     $b = new MmdbTreeBuilder(6, 24);
     $recAll = $b->appendTyped([
