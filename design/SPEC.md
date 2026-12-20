@@ -50,6 +50,8 @@ Implementers MUST derive all binary layout, bit-packing, type-tag, pointer-offse
 
 Every ability below corresponds one-to-one with a row in `parity.toml`. Section 4 specifies the security bounds that apply across opening, search-tree traversal, and data decoding.
 
+> Section 7 records the inputs on which PHP v1.15.0 is more lenient than this section states, as observed by running it as a black box. The ports keep the rules written here and list each such input as a `diverged` row in `parity.toml`.
+
 ### 3.1 Reader Lifecycle & Opening (`reader.*`)
 
 | Ability ID | PHP Equivalent | Core | Observable Behaviour |
@@ -237,10 +239,37 @@ Both repositories MUST ship committed fuzz targets (with seed corpora derived so
 
 ---
 
-## 7. Session and Handover Log
+## 7. Release Review: Where PHP Is More Lenient (20 Dec 2026)
+
+The release review ran the PHP package as a black box in the pinned image, on synthetic databases built by `conformance/php/build_mmdbs.php`. For each input below, PHP does something other than §3 and §4 ask of the ports. The ports keep their rules (ADR 0002). Each input is a `diverged` row in `parity.toml`, a case in `conformance/cases/differences.json`, and its fixture holds PHP's answer.
+
+| Input | PHP v1.15.0 | The ports |
+| --- | --- | --- |
+| `binary_format_major_version` 70000, encoded as `uint32` | Opens; exposes 70000 | `InvalidDatabase` on open (`metadata.field_types`) |
+| `build_epoch` 2^64 + 5, encoded as `uint128` | Opens; exposes a decimal string | `InvalidDatabase` on open (`metadata.field_types`) |
+| `node_count` 2^32, encoded as `uint64` | Opens; every lookup throws "The MaxMind DB file contains bad data" | `InvalidDatabase` on open (`metadata.field_types`) |
+| `node_count` 100 in a one-node file | Opens; every lookup throws "The MaxMind DB file's search tree is corrupt" | `InvalidDatabase` on open (`metadata.layout_check`) |
+| `languages` as a map of strings; `description` as an array of strings | Opens | `InvalidDatabase` on open (`metadata.field_types`) |
+| `database_type` as `bytes` or holding invalid UTF-8; a `description` value as `bytes` | Opens | `InvalidDatabase` on open (`metadata.field_types`) |
+| A repeated key in the metadata map or in `description` | Opens; keeps the last value | `InvalidDatabase` on open (`metadata.duplicate_keys`) |
+| A `utf8_string` that is not valid UTF-8 | Returns the bytes unchanged | The lookup fails (`decoder.string_types`) |
+| A map key of type `bytes`, direct or through a pointer | Accepted | The lookup fails (`decoder.string_types`) |
+| A boolean of size 2 or 65,821 | `true` | The lookup fails (`decoder.scalar_widths`) |
+| `uint16` of 3 or 8 bytes, `uint32` of 5 bytes, `uint64` of 16 bytes | Decoded as an integer of that width: 66051, 2, 2 and `"5"` | The lookup fails (`decoder.scalar_widths`) |
+| An `int32` of 8 bytes; an integer of 17 bytes | Throws "The MaxMind DB file's data section contains bad data" | The lookup fails too |
+| A record cut off at the end of the data section | Reads on into the 16-byte separator and the metadata and returns what it finds; a `uint16` of 2 bytes with 1 present gives 427 | The lookup fails (`decoder.section_bounds`) |
+| A pointer aiming past the data section, into the metadata | Returns the metadata map as the value | The lookup fails (`decoder.section_bounds`) |
+| An IP address containing a NUL byte | `ValueError` from `inet_pton()`, an `Error` and not the reader's `InvalidArgumentException` | The invalid-IP error |
+
+PHP and the ports agree on these inputs, which now have fixtures too: an octet with a leading zero, whitespace other than a space (a tab, a newline), three octets, a hexadecimal octet, a trailing dot, a leading plus, a percent-encoded zone, a 300-digit octet, an IPv4-mapped address in hexadecimal form on an IPv4 database, an empty file, a file holding only the metadata marker, and a missing metadata field.
+
+One difference is not about a malformed file: PHP shares one stream handle per reader and refuses a second lookup while one is in progress (`reader.reentrancy`).
+
+## 8. Session and Handover Log
 
 | Role | Date | Scope and boundary |
 | --- | --- | --- |
+| Release reviewer (Rust + Go) | 2026-12-20 | Finished both packages for their first release: Laravel 0.4 and kit v0.3.31; read every commit from the first as a reviewer; ran PHP as a black box for §7 and added 38 fixtures; fixed the search-tree offset check for 32-bit platforms, the open of a named pipe (non-blocking on Unix), and `MmdbService::close`, which re-opened the database on the next lookup. Three Rust doc comments named an internal class of the upstream (`Decoder::decode`); no code follows it and the comments now name the public method. Did not read the upstream source or tests.
 | Spec writer (Rust + Go, fixture owner) | 2026-12-16 | Session `319fc2ad-064f-4cb9-81c3-805e302c6155`: read `maxmind-db/reader` `v1.15.0` (`135915ad1ce99520fccfebb8f4ce53cf848dcc78`) source, docs, and tests to inventory all 45 public abilities; wrote this no-code behaviour specification, `design/threat-model.md`, `design/decisions/`, `parity.toml`, the synthetic `.mmdb` writer from the public MaxMind DB File Format Specification v2.0, and the black-box PHP conformance fixture generator; generated fixtures in the pinned PHP 8.4 image; deleted the local upstream checkout. Read the upstream source; wrote no implementation code in any language. |
 | Spec handover | 2026-12-16 | Clarified `metadata.format_version` in §3.2 and ADR 0002: accept any valid unsigned 16-bit `binary_format_major_version` and `binary_format_minor_version` (including major version != 2) while enforcing all structural and decoder invariants, backed by synthetic fixture `synth_major_v3.mmdb` (`metadata-major-version-non-2` and `metadata-major-version-non-2-lookup`). |
 | Rust implementer (`laravel-rust-mmdb-core`, `laravel-rust-mmdb`) | 2026-12-16 | Session `9da40268-0a36-4f72-b549-9fa3da6817c7`: implemented `laravel-rust-mmdb-core`, `laravel-rust-mmdb`, conformance tests, fuzz targets, and documentation exclusively from this specification, the public MaxMind DB File Format Specification v2.0, and the black-box PHP conformance fixtures. Did not read the upstream source, upstream tests, or `conformance/php/vendor/`. |

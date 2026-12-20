@@ -1,5 +1,5 @@
 tagline = "MaxMind DB (.mmdb) binary database reader for Laravel for Rust"
-lead = "Independent MIT-licensed Rust implementation of the behaviour of maxmind-db/reader, with a zero-dependency core crate, IPv4 and IPv6 search-tree traversal, strict anti-amplification limits, and a Laravel for Rust service provider."
+lead = "Independent MIT-licensed Rust implementation of the behaviour of maxmind-db/reader, with a framework-free core crate, IPv4 and IPv6 search-tree traversal, strict anti-amplification limits, and a Laravel for Rust service provider."
 install = 'laravel-rust-mmdb = { git = "https://github.com/bowerbird-si/laravel-rust-mmdb" }'
 
 [[feature]]

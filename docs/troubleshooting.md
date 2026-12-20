@@ -12,11 +12,19 @@ Diagnose common `MmdbError` variants, prefix-length surprises, IPv6-in-IPv4 reje
 
 ## `MmdbError::InvalidDatabase`: database path is not a regular file
 
-**Symptom:** `Reader::open` returns `InvalidDatabase` instead of `Io` when pointing at a folder or FIFO.
+**Symptom:** `Reader::open` returns `InvalidDatabase` when the path is a directory, a device such as `/dev/null`, or a named pipe.
 
-**Cause:** `Reader::open` requires a regular file (`metadata.is_file()`) and refuses directories, pipes, and special devices.
+**Cause:** `Reader::open` reads a database of up to `max_file_size` bytes into memory, so it accepts regular files only. On Unix it opens the file with `O_NONBLOCK`, because opening a named pipe for reading waits until a writer connects, and refuses anything that is not a regular file.
 
 **Fix:** Pass the full path to the `.mmdb` file rather than its parent directory.
+
+## `MmdbError::InvalidDatabase` on a database PHP opens
+
+**Symptom:** A database that `maxmind-db/reader` for PHP reads without complaint fails here, on open or on the first lookup.
+
+**Cause:** The port is stricter than PHP on malformed files: metadata field types and repeated keys, a search tree that runs past the metadata marker, invalid UTF-8 in a `utf8_string`, a map key that is not a `utf8_string`, an integer or boolean wider than its type, and a record or pointer that leaves the data section. Each is listed in [Differences from PHP](migrating-from-php.md#deliberate-differences-from-php), with a fixture that shows what PHP does.
+
+**Fix:** Rewrite the database with a conforming writer. To check which rule a file breaks, decode its data section by hand against the MaxMind DB file format specification; `MmdbError::InvalidDatabase` names the rule in its message.
 
 ## `MmdbError::Ipv6InIpv4Database`
 

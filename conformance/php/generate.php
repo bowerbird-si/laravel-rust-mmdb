@@ -127,6 +127,8 @@ function classifyError(Throwable $e): array
         $e instanceof UnsupportedPlatformException => 'unsupported_platform',
         $e instanceof BadMethodCallException => 'closed_reader',
         $e instanceof InvalidArgumentException => 'invalid_argument',
+        // inet_pton() rejects a NUL byte with a ValueError before the reader can throw its own exception.
+        $e instanceof ValueError => 'invalid_argument',
         default => 'other_error',
     };
 
@@ -158,6 +160,16 @@ function runCase(array $case, string $dbsDir): array
                     $reader->close();
                 }
                 return ['status' => 'ok', 'metadata' => $meta];
+
+            case 'open_and_metadata_type_hex':
+                // For a database_type that is not valid UTF-8, which JSON cannot carry as a string.
+                $reader = new Reader($dbPath);
+                try {
+                    $meta = $reader->metadata();
+                } finally {
+                    $reader->close();
+                }
+                return ['status' => 'ok', 'database_type_hex' => bin2hex($meta->databaseType)];
 
             case 'open_missing_file':
             case 'open_directory':

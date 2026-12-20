@@ -19,6 +19,15 @@ conformance/
 `[fixtures] count` in `parity.toml` is the total number of case entries summed across all group JSON
 files in `conformance/fixtures/` (equal to `total_cases` in `conformance/fixtures/manifest.json`).
 
+## Cases where the port is stricter
+
+`cases/differences.json` holds inputs that PHP v1.15.0 accepts, or answers by reading past the end of the
+data section, and that the ports refuse. Its fixtures record PHP's answer. Each port's tests do not
+compare against that answer: they assert the port's own refusal, and fail when a case is added to the
+group without a recorded port behaviour, or when PHP starts refusing an input that is listed as a
+difference. Every case belongs to a `diverged` row in `parity.toml`; `design/SPEC.md` section 7 lists
+them with what PHP does.
+
 ## Independent implementation boundary
 
 - Every `.mmdb` file in `conformance/fixtures/dbs/` is synthesized programmatically from the public MaxMind

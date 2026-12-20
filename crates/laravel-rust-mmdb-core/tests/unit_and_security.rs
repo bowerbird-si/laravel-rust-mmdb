@@ -8,6 +8,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::thread;
+use std::time::Duration;
 
 use laravel_rust_mmdb_core::{
     LimitKind, Metadata, MmdbError, Reader, ReaderOptions, Value, decode_data_value,
@@ -177,6 +178,34 @@ fn reader_open_file_and_from_bytes_enforce_max_file_size() {
     let exact = ReaderOptions::new().with_max_file_size(raw.len());
     let reader = Reader::open_with_options(&path, exact).unwrap();
     assert_eq!(reader.metadata().unwrap().database_type, "Synthetic-City");
+}
+
+#[test]
+fn reader_refuses_non_regular_files_without_blocking() {
+    let dir = tempfile::tempdir().unwrap();
+    let fifo = dir.path().join("db.mmdb");
+    let status = std::process::Command::new("mkfifo").arg(&fifo).status().unwrap();
+    assert!(status.success());
+
+    // No writer ever opens the pipe, so opening it would block until one does.
+    let (tx, rx) = std::sync::mpsc::channel();
+    let path = fifo.clone();
+    let opener = thread::spawn(move || {
+        let result = Reader::open(&path);
+        tx.send(()).unwrap();
+        result
+    });
+    rx.recv_timeout(Duration::from_secs(10))
+        .expect("open must not block on a named pipe");
+    let err = opener.join().unwrap().unwrap_err();
+    assert!(err.is_invalid_database(), "got {err:?}");
+}
+
+#[test]
+fn reader_refuses_a_device_file() {
+    // /dev/null is a character device: opened for reading without blocking, but not a database.
+    let err = Reader::open("/dev/null").unwrap_err();
+    assert!(err.is_invalid_database(), "got {err:?}");
 }
 
 #[test]

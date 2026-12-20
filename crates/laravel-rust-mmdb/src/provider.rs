@@ -3,6 +3,7 @@
 use std::io;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, RwLock};
 
 use laravel::config::{Config as LaravelConfig, Env};
@@ -103,6 +104,9 @@ impl MmdbConfig {
 /// database reloads after file replacement, and opening alternate `.mmdb` files with
 /// the application's configured resource limits.
 ///
+/// Once [`MmdbService::close`] has been called, `get`, `metadata` and `reload` return
+/// [`MmdbError::Closed`] and nothing opens the database again. Build a new service for that.
+///
 /// PHP equivalent: container-managed `MaxMind\Db\Reader` singleton.
 ///
 /// ```
@@ -115,6 +119,7 @@ impl MmdbConfig {
 pub struct MmdbService {
     config: Arc<MmdbConfig>,
     reader: Arc<RwLock<Option<Arc<Reader>>>>,
+    closed: Arc<AtomicBool>,
 }
 
 impl MmdbService {
@@ -142,6 +147,7 @@ impl MmdbService {
         Ok(Self {
             config: Arc::new(config),
             reader: Arc::new(RwLock::new(initial_reader)),
+            closed: Arc::new(AtomicBool::new(false)),
         })
     }
 
@@ -160,6 +166,7 @@ impl MmdbService {
         Self {
             config: Arc::new(config),
             reader: Arc::new(RwLock::new(Some(Arc::new(reader)))),
+            closed: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -200,7 +207,25 @@ impl MmdbService {
     /// assert!(matches!(service.open_path("missing.mmdb"), Err(MmdbError::Io(_))));
     /// ```
     pub fn open_path(&self, path: impl AsRef<Path>) -> Result<Reader, MmdbError> {
+        if self.is_closed() {
+            return Err(MmdbError::Closed);
+        }
         Reader::open_with_options(path, self.options())
+    }
+
+    /// Returns `true` once [`MmdbService::close`] has been called on this service.
+    ///
+    /// ```
+    /// use laravel_rust_mmdb::{MmdbConfig, MmdbService};
+    ///
+    /// let service = MmdbService::from_config(MmdbConfig::new()).unwrap();
+    /// assert!(!service.is_closed());
+    /// service.close().unwrap();
+    /// assert!(service.is_closed());
+    /// ```
+    #[must_use]
+    pub fn is_closed(&self) -> bool {
+        self.closed.load(Ordering::Acquire)
     }
 
     /// Opens an in-memory `.mmdb` buffer using this service's configured [`ReaderOptions`].
@@ -212,6 +237,9 @@ impl MmdbService {
     /// assert!(matches!(service.open_bytes(Vec::new()), Err(MmdbError::InvalidDatabase(_))));
     /// ```
     pub fn open_bytes(&self, bytes: impl Into<Arc<[u8]>>) -> Result<Reader, MmdbError> {
+        if self.is_closed() {
+            return Err(MmdbError::Closed);
+        }
         Reader::from_bytes_with_options(bytes, self.options())
     }
 
@@ -313,6 +341,8 @@ impl MmdbService {
     /// Safe to call while concurrent lookups are in progress; in-flight lookups finish against
     /// the previous immutable buffer while subsequent lookups use the newly loaded database.
     ///
+    /// Returns [`MmdbError::Closed`] after [`MmdbService::close`].
+    ///
     /// ```no_run
     /// use laravel_rust_mmdb::{MmdbConfig, MmdbService};
     ///
@@ -323,6 +353,9 @@ impl MmdbService {
     /// # Ok::<(), laravel_rust_mmdb::MmdbError>(())
     /// ```
     pub fn reload(&self) -> Result<(), MmdbError> {
+        if self.is_closed() {
+            return Err(MmdbError::Closed);
+        }
         let path = self.config.database_path.as_deref().ok_or_else(|| {
             MmdbError::Io(io::Error::new(
                 io::ErrorKind::NotFound,
@@ -338,9 +371,9 @@ impl MmdbService {
         Ok(())
     }
 
-    /// Closes and detaches the currently loaded default reader, if any.
-    ///
-    /// Returns [`MmdbError::Closed`] if no reader is loaded or it was already closed.
+    /// Closes the service: releases the loaded reader, if any, and stops every later `get`,
+    /// `metadata` and `reload` call with [`MmdbError::Closed`]. The first call returns `Ok(())`
+    /// whether or not a reader was loaded; later calls return [`MmdbError::Closed`].
     ///
     /// PHP equivalent: `MaxMind\Db\Reader::close(): void`.
     ///
@@ -348,20 +381,28 @@ impl MmdbService {
     /// use laravel_rust_mmdb::{MmdbConfig, MmdbError, MmdbService};
     ///
     /// let service = MmdbService::from_config(MmdbConfig::new()).unwrap();
+    /// service.close().unwrap();
     /// assert!(matches!(service.close(), Err(MmdbError::Closed)));
     /// ```
     pub fn close(&self) -> Result<(), MmdbError> {
-        let mut guard = self
+        if self.closed.swap(true, Ordering::AcqRel) {
+            return Err(MmdbError::Closed);
+        }
+        let reader = self
             .reader
             .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let Some(reader) = guard.take() else {
-            return Err(MmdbError::Closed);
-        };
-        reader.close()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take();
+        match reader {
+            Some(reader) => reader.close(),
+            None => Ok(()),
+        }
     }
 
     fn ensure_reader(&self) -> Result<Arc<Reader>, MmdbError> {
+        if self.is_closed() {
+            return Err(MmdbError::Closed);
+        }
         {
             let guard = self
                 .reader
@@ -384,6 +425,10 @@ impl MmdbService {
             .reader
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
+        // `close` may have run while the file was being read: don't load a reader into a closed service.
+        if self.is_closed() {
+            return Err(MmdbError::Closed);
+        }
         if let Some(existing) = guard.as_ref() {
             return Ok(Arc::clone(existing));
         }

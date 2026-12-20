@@ -50,7 +50,7 @@ enum Frame {
 /// on malformed input. Returns the decoded [`Value`] and the byte offset immediately
 /// following the encoded value.
 ///
-/// PHP equivalent: `MaxMind\Db\Reader\Decoder::decode(int $offset)`.
+/// PHP equivalent: the decoding behind `MaxMind\Db\Reader::get`, for one value.
 ///
 /// ```
 /// use laravel_rust_mmdb_core::{ReaderOptions, Value, decode_data_value};

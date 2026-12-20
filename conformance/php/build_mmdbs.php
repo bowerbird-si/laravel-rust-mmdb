@@ -1081,6 +1081,156 @@ function buildAllSyntheticMmdbs(string $outputDir): array
         'database_type' => ['t' => 'str', 'v' => 'Synthetic-Truncated'],
     ]));
 
+    // int32 eight bytes wide: PHP rejects it too (only 0..=4 bytes decode).
+    $makeBrokenData('broken_oversized_int32_8.mmdb', MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_INT32, 8) . "\x00\x00\x00\x00\x00\x00\x00\x05");
+
+    // Empty file and a file holding only the metadata marker.
+    $write('broken_empty_file.mmdb', '');
+    $write('broken_marker_only.mmdb', MmdbEncoder::METADATA_MARKER);
+
+    // 9. Deliberate differences from PHP: inputs PHP accepts, or reads across section bounds, that the
+    //    ports reject. The fixtures record what PHP does; each port's tests assert its own behaviour
+    //    instead of the fixture's value for these cases. One record, at 192.0.2.1/32.
+    $makeDifference = static function (
+        string $name,
+        string $dataBytes,
+        int $targetOffset = 0,
+        array $metaOverrides = [],
+        ?string $rawMeta = null,
+    ) use ($write): void {
+        $b = new MmdbTreeBuilder(4, 24);
+        $b->appendData($dataBytes);
+        $b->insertCidrData('192.0.2.1/32', $targetOffset);
+        $write($name, $b->buildDatabase(array_merge([
+            'database_type' => ['t' => 'str', 'v' => 'Synthetic-Difference'],
+        ], $metaOverrides), $rawMeta));
+    };
+
+    // Metadata field types and ranges the format spec fixes and PHP does not check.
+    $makeDifference('diff_meta_major_version_wide.mmdb', MmdbEncoder::encodeString('ok'), 0, [
+        'binary_format_major_version' => ['t' => 'u32', 'v' => 70000],
+    ]);
+    $makeDifference('diff_meta_build_epoch_wide.mmdb', MmdbEncoder::encodeString('ok'), 0, [
+        'build_epoch' => ['t' => 'u128', 'v' => '18446744073709551621'],
+    ]);
+    $makeDifference('diff_meta_node_count_wide.mmdb', MmdbEncoder::encodeString('ok'), 0, [
+        'node_count' => ['t' => 'u64', 'v' => '4294967296'],
+    ]);
+    $makeDifference('diff_meta_node_count_too_large.mmdb', MmdbEncoder::encodeString('ok'), 0, [
+        'node_count' => ['t' => 'u32', 'v' => 100],
+    ]);
+    $makeDifference('diff_meta_languages_map.mmdb', MmdbEncoder::encodeString('ok'), 0, [
+        'languages' => ['t' => 'raw', 'v' => MmdbEncoder::encodeMapRaw([
+            [MmdbEncoder::encodeString('en'), MmdbEncoder::encodeString('x')],
+        ])],
+    ]);
+    $makeDifference('diff_meta_description_array.mmdb', MmdbEncoder::encodeString('ok'), 0, [
+        'description' => ['t' => 'array', 'v' => [
+            ['t' => 'str', 'v' => 'a'],
+            ['t' => 'str', 'v' => 'b'],
+        ]],
+    ]);
+    $makeDifference('diff_meta_database_type_bytes.mmdb', MmdbEncoder::encodeString('ok'), 0, [
+        'database_type' => ['t' => 'bytes', 'v' => 'Synthetic-Difference'],
+    ]);
+    $makeDifference('diff_meta_database_type_invalid_utf8.mmdb', MmdbEncoder::encodeString('ok'), 0, [
+        'database_type' => ['t' => 'raw', 'v' => MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_UTF8_STRING, 2) . "\xFF\xFE"],
+    ]);
+    $makeDifference('diff_meta_description_bytes_value.mmdb', MmdbEncoder::encodeString('ok'), 0, [
+        'description' => ['t' => 'map', 'v' => ['en' => ['t' => 'bytes', 'v' => 'x']]],
+    ]);
+
+    // Repeated keys in the metadata map and in description: PHP keeps the last value.
+    $metaPairs = static function (array $overrides = []): array {
+        $meta = array_merge([
+            'binary_format_major_version' => ['t' => 'u16', 'v' => 2],
+            'binary_format_minor_version' => ['t' => 'u16', 'v' => 0],
+            'build_epoch' => ['t' => 'u64', 'v' => 1765843200],
+            'database_type' => ['t' => 'str', 'v' => 'Synthetic-First'],
+            'ip_version' => ['t' => 'u16', 'v' => 4],
+            'node_count' => ['t' => 'u32', 'v' => 1],
+            'record_size' => ['t' => 'u16', 'v' => 24],
+        ], $overrides);
+        $pairs = [];
+        foreach ($meta as $key => $value) {
+            $pairs[] = [MmdbEncoder::encodeString($key), MmdbEncoder::encodeTyped($value)];
+        }
+        return $pairs;
+    };
+    $makeDifference(
+        'diff_meta_duplicate_key.mmdb',
+        MmdbEncoder::encodeString('ok'),
+        0,
+        [],
+        MmdbEncoder::encodeMapRaw(array_merge($metaPairs(), [
+            [MmdbEncoder::encodeString('database_type'), MmdbEncoder::encodeString('Synthetic-Second')],
+        ])),
+    );
+    $makeDifference(
+        'diff_meta_duplicate_description_key.mmdb',
+        MmdbEncoder::encodeString('ok'),
+        0,
+        [],
+        MmdbEncoder::encodeMapRaw(array_merge($metaPairs(), [
+            [MmdbEncoder::encodeString('description'), MmdbEncoder::encodeMapRaw([
+                [MmdbEncoder::encodeString('en'), MmdbEncoder::encodeString('first')],
+                [MmdbEncoder::encodeString('en'), MmdbEncoder::encodeString('second')],
+            ])],
+        ])),
+    );
+
+    // utf8_string and bytes decode to the same PHP string type.
+    $makeDifference(
+        'diff_data_invalid_utf8.mmdb',
+        MmdbEncoder::encodeMapRaw([
+            [MmdbEncoder::encodeString('s'), MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_UTF8_STRING, 2) . "\xFF\xFE"],
+        ]),
+    );
+    $makeDifference('diff_data_bytes_key.mmdb', MmdbEncoder::encodeMapRaw([
+        [MmdbEncoder::encodeBytes('k'), MmdbEncoder::encodeUint16(1)],
+    ]));
+    $bytesKey = MmdbEncoder::encodeBytes('k');
+    $makeDifference(
+        'diff_data_bytes_key_pointer.mmdb',
+        $bytesKey . MmdbEncoder::encodeMapRaw([[MmdbEncoder::encodePointer(0, 0), MmdbEncoder::encodeUint16(1)]]),
+        strlen($bytesKey),
+    );
+
+    // Booleans and unsigned integers wider than the type's width: PHP reads any size as true and any
+    // unsigned width up to 16 bytes.
+    $makeDifference('diff_data_boolean_2.mmdb', MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_BOOLEAN, 2));
+    $makeDifference('diff_data_boolean_extended.mmdb', MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_BOOLEAN, 65821));
+    $makeDifference('diff_data_uint16_width_3.mmdb', MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_UINT16, 3) . "\x01\x02\x03");
+    $makeDifference(
+        'diff_data_uint16_width_8.mmdb',
+        MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_UINT16, 8) . "\x00\x00\x00\x00\x00\x00\x00\x02",
+    );
+    $makeDifference(
+        'diff_data_uint32_width_5.mmdb',
+        MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_UINT32, 5) . "\x00\x00\x00\x00\x02",
+    );
+    $makeDifference(
+        'diff_data_uint64_width_16.mmdb',
+        MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_UINT64, 16) . str_repeat("\x00", 15) . "\x05",
+    );
+
+    // Truncated records and pointers past the data section: PHP keeps reading into the 16-byte
+    // separator and the metadata.
+    $makeDifference('diff_data_truncated_map_value.mmdb', MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_MAP, 1) . MmdbEncoder::encodeString('k'));
+    $makeDifference('diff_data_truncated_uint16.mmdb', MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_UINT16, 2) . "\x01");
+    $truncatedString = MmdbEncoder::encodeMapRaw([
+        [MmdbEncoder::encodeString('s'), MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_UTF8_STRING, 40) . 'abc'],
+    ]);
+    $makeDifference('diff_data_truncated_string.mmdb', $truncatedString);
+    // The pointer aims at the first byte of the metadata map: the record (8 bytes) ends the data section,
+    // then come the 14 marker bytes.
+    $typeKey = MmdbEncoder::encodeString('database_type');
+    $pointerRecord = MmdbEncoder::encodeMapRaw([[
+        MmdbEncoder::encodeString('p'),
+        MmdbEncoder::encodePointer(strlen($typeKey) + 8 + strlen(MmdbEncoder::METADATA_MARKER), 3),
+    ]]);
+    $makeDifference('diff_data_pointer_into_metadata.mmdb', $typeKey . $pointerRecord, strlen($typeKey));
+
     sort($files);
     return $files;
 }

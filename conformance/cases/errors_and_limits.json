@@ -390,6 +390,116 @@
       "db": "broken_truncated_string.mmdb",
       "ip": "192.0.2.1",
       "notes": "Truncated string payload extending past EOF fails."
+    },
+    {
+      "id": "error-invalid-ip-leading-zero",
+      "ability": "lookup.invalid_ip_error",
+      "op": "get",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "192.0.2.010",
+      "notes": "An IPv4 octet with a leading zero is not an address."
+    },
+    {
+      "id": "error-invalid-ip-nul-byte",
+      "ability": "lookup.invalid_ip_error",
+      "op": "get",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "192.0.2.1\u0000",
+      "notes": "A NUL byte makes inet_pton() raise ValueError, not the reader's InvalidArgumentException."
+    },
+    {
+      "id": "error-invalid-ip-tab",
+      "ability": "lookup.invalid_ip_error",
+      "op": "get",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "\t192.0.2.1",
+      "notes": "A leading tab is not trimmed."
+    },
+    {
+      "id": "error-invalid-ip-short",
+      "ability": "lookup.invalid_ip_error",
+      "op": "get",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "192.0.2",
+      "notes": "An IPv4 address with three octets is not an address."
+    },
+    {
+      "id": "error-invalid-ip-hex-form",
+      "ability": "lookup.invalid_ip_error",
+      "op": "get",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "0x7f.0.0.1",
+      "notes": "Hexadecimal octets are not an address."
+    },
+    {
+      "id": "error-invalid-ip-trailing-dot",
+      "ability": "lookup.invalid_ip_error",
+      "op": "get",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "192.0.2.1.",
+      "notes": "A trailing dot is not accepted."
+    },
+    {
+      "id": "error-invalid-ip-plus",
+      "ability": "lookup.invalid_ip_error",
+      "op": "get",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "+192.0.2.1",
+      "notes": "A leading plus sign is not accepted."
+    },
+    {
+      "id": "error-invalid-ip-encoded-zone",
+      "ability": "lookup.invalid_ip_error",
+      "op": "get",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "fe80::1%25eth0",
+      "notes": "A percent-encoded zone identifier is not an address."
+    },
+    {
+      "id": "error-invalid-ip-newline",
+      "ability": "lookup.invalid_ip_error",
+      "op": "get",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "192.0.2.1\n",
+      "notes": "A trailing newline is not trimmed."
+    },
+    {
+      "id": "error-invalid-ip-long",
+      "ability": "lookup.invalid_ip_error",
+      "op": "get",
+      "db": "synth_ipv6_24.mmdb",
+      "ip": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111.0.0.1",
+      "notes": "A 300-digit first octet is not an address."
+    },
+    {
+      "id": "error-ipv6-long-form-in-ipv4-db",
+      "ability": "lookup.ipv6_in_ipv4_error",
+      "op": "get",
+      "db": "synth_ipv4_24.mmdb",
+      "ip": "0:0:0:0:0:ffff:c000:237",
+      "notes": "An IPv4-mapped address written in hexadecimal form is still an IPv6 address."
+    },
+    {
+      "id": "error-empty-file",
+      "ability": "reader.open_file",
+      "op": "open_and_metadata",
+      "db": "broken_empty_file.mmdb",
+      "notes": "An empty file has no metadata marker."
+    },
+    {
+      "id": "error-marker-only",
+      "ability": "metadata.validation",
+      "op": "open_and_metadata",
+      "db": "broken_marker_only.mmdb",
+      "notes": "A metadata marker with no metadata map after it."
+    },
+    {
+      "id": "error-oversized-int32-eight-bytes",
+      "ability": "decoder.invalid_types_and_sizes",
+      "op": "get",
+      "db": "broken_oversized_int32_8.mmdb",
+      "ip": "192.0.2.1",
+      "notes": "An int32 eight bytes wide: PHP rejects it too (only 0 to 4 bytes decode)."
     }
   ]
 }

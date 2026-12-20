@@ -49,3 +49,7 @@ You can override any field programmatically inside `Application::configure().wit
 ## Error behaviour when `database_path` is unset
 
 If `database_path` is `None`, `MmdbServiceProvider` still registers `MmdbService` cleanly. Calling `service.get(...)` or `service.metadata()` returns `Err(MmdbError::Io(...))` (`ErrorKind::NotFound`), while `service.open_path(path)` and `service.open_bytes(bytes)` open arbitrary databases using the service's configured `ReaderOptions`.
+
+## Closing the service
+
+`MmdbService::close()` releases the loaded reader and closes the service. After it, `get`, `metadata` and `reload` return `MmdbError::Closed`, and a lazy service does not open `database_path` again: build a new `MmdbService` to read the database once more. The first `close()` returns `Ok(())`; later calls return `MmdbError::Closed`.

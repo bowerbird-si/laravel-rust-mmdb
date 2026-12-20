@@ -68,6 +68,9 @@ impl Reader {
 
     /// Opens a MaxMind DB file from disk with custom [`ReaderOptions`].
     ///
+    /// Only regular files are read. On Unix the file is opened with `O_NONBLOCK`, so a named pipe
+    /// never waits for a writer, and the opened file must be a regular file or the path is refused.
+    ///
     /// PHP equivalent: `MaxMind\Db\Reader::__construct(string $database)` with custom limits.
     ///
     /// ```
@@ -78,13 +81,8 @@ impl Reader {
     /// assert!(matches!(err, MmdbError::Io(_)));
     /// ```
     pub fn open_with_options(path: impl AsRef<Path>, options: ReaderOptions) -> Result<Self, MmdbError> {
-        let file = File::open(path.as_ref())?;
+        let file = open_regular(path.as_ref())?;
         let file_meta = file.metadata()?;
-        if !file_meta.is_file() {
-            return Err(MmdbError::InvalidDatabase(
-                "database path is not a regular file".to_owned(),
-            ));
-        }
 
         let max_file_size = options.max_file_size();
         let max_u64 = u64::try_from(max_file_size).unwrap_or(u64::MAX);
@@ -425,6 +423,27 @@ fn lookup_with_inner(
 
     let (value, _) = decode_data_value(data_section, data_offset, &inner.options)?;
     Ok((Some(value), prefix_len))
+}
+
+/// Opens `path` for reading and requires a regular file.
+///
+/// Opening a named pipe for reading blocks until a writer connects. On Unix the file is opened
+/// non-blocking, so a pipe, a device or a socket is refused with [`MmdbError::InvalidDatabase`] at once.
+fn open_regular(path: &Path) -> Result<File, MmdbError> {
+    let mut options = std::fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(libc::O_NONBLOCK);
+    }
+    let file = options.open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err(MmdbError::InvalidDatabase(
+            "database path is not a regular file".to_owned(),
+        ));
+    }
+    Ok(file)
 }
 
 fn find_metadata_marker(bytes: &[u8]) -> Option<usize> {

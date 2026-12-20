@@ -95,6 +95,42 @@ async fn service_provider_resolves_configured_database_and_supports_reload() {
 }
 
 #[test]
+fn service_stays_closed_after_close() {
+    let mut cfg = MmdbConfig::new();
+    cfg.database_path = Some(fixture_db("synth_ipv4_24.mmdb"));
+    cfg.lazy_load = true;
+    let service = MmdbService::from_config(cfg).unwrap();
+
+    // A lazy service without a reader closes cleanly the first time, like one with a reader.
+    service.close().unwrap();
+    assert!(service.is_closed());
+    assert!(matches!(service.close(), Err(MmdbError::Closed)));
+    assert!(matches!(service.get("192.0.2.10"), Err(MmdbError::Closed)));
+    assert!(matches!(
+        service.get_ip(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 10))),
+        Err(MmdbError::Closed)
+    ));
+    assert!(matches!(
+        service.get_with_prefix_len("192.0.2.10"),
+        Err(MmdbError::Closed)
+    ));
+    assert!(matches!(service.metadata(), Err(MmdbError::Closed)));
+    // The database is not opened again, not even by an explicit reload.
+    assert!(matches!(service.reload(), Err(MmdbError::Closed)));
+
+    // The service opens nothing more, not even another database.
+    assert!(matches!(
+        service.open_path(fixture_db("synth_ipv6_24.mmdb")),
+        Err(MmdbError::Closed)
+    ));
+    assert!(matches!(service.open_bytes(Vec::new()), Err(MmdbError::Closed)));
+    assert!(matches!(
+        service.get_ip_with_prefix_len(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 10))),
+        Err(MmdbError::Closed)
+    ));
+}
+
+#[test]
 fn service_lazy_load_and_from_reader() {
     let mut cfg = MmdbConfig::new();
     cfg.database_path = Some(fixture_db("synth_ipv4_24.mmdb"));

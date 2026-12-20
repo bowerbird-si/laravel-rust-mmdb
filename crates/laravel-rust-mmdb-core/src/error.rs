@@ -4,9 +4,8 @@ use std::fmt;
 
 /// The kind of resource limit exceeded while opening or decoding a MaxMind DB file.
 ///
-/// PHP equivalent: decoder resource limit checks in `MaxMind\Db\Reader\Decoder`
-/// (which raise `MaxMind\Db\Reader\InvalidDatabaseException`), plus `max_file_size`
-/// protection on file opening.
+/// PHP equivalent: `MaxMind\Db\Reader\InvalidDatabaseException` when a record exceeds the nesting,
+/// value or payload limit, plus the port's own `max_file_size` protection on file opening.
 ///
 /// ```
 /// use laravel_rust_mmdb_core::LimitKind;

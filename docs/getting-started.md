@@ -17,7 +17,7 @@ Add `laravel-rust-mmdb` to `Cargo.toml`:
 laravel-rust-mmdb = { git = "https://github.com/bowerbird-si/laravel-rust-mmdb" }
 ```
 
-For the framework-free core reader with zero runtime dependencies:
+For the framework-free core reader (it depends only on `libc`, on Unix):
 
 ```toml
 [dependencies]

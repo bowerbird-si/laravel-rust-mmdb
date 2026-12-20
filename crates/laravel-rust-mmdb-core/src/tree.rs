@@ -30,17 +30,9 @@ pub(crate) fn read_record(
     bit: u8,
     record_size: RecordSize,
 ) -> Result<u32, MmdbError> {
-    let node_idx = usize::try_from(node)
-        .map_err(|_| MmdbError::InvalidDatabase("search tree node index overflow".to_owned()))?;
-
     match record_size {
         RecordSize::Bits24 => {
-            let off = node_idx
-                .checked_mul(6)
-                .ok_or_else(|| MmdbError::InvalidDatabase("node byte offset overflow".to_owned()))?;
-            let n = tree
-                .get(off..off + 6)
-                .ok_or_else(|| MmdbError::InvalidDatabase("search tree truncated".to_owned()))?;
+            let n = node_bytes(tree, node, 6)?;
             if bit == 0 {
                 Ok((u32::from(n[0]) << 16) | (u32::from(n[1]) << 8) | u32::from(n[2]))
             } else {
@@ -48,12 +40,7 @@ pub(crate) fn read_record(
             }
         }
         RecordSize::Bits28 => {
-            let off = node_idx
-                .checked_mul(7)
-                .ok_or_else(|| MmdbError::InvalidDatabase("node byte offset overflow".to_owned()))?;
-            let n = tree
-                .get(off..off + 7)
-                .ok_or_else(|| MmdbError::InvalidDatabase("search tree truncated".to_owned()))?;
+            let n = node_bytes(tree, node, 7)?;
             if bit == 0 {
                 let high = u32::from(n[3] & 0xF0) << 20;
                 Ok(high | (u32::from(n[0]) << 16) | (u32::from(n[1]) << 8) | u32::from(n[2]))
@@ -63,12 +50,7 @@ pub(crate) fn read_record(
             }
         }
         RecordSize::Bits32 => {
-            let off = node_idx
-                .checked_mul(8)
-                .ok_or_else(|| MmdbError::InvalidDatabase("node byte offset overflow".to_owned()))?;
-            let n = tree
-                .get(off..off + 8)
-                .ok_or_else(|| MmdbError::InvalidDatabase("search tree truncated".to_owned()))?;
+            let n = node_bytes(tree, node, 8)?;
             if bit == 0 {
                 Ok(u32::from_be_bytes([n[0], n[1], n[2], n[3]]))
             } else {
@@ -76,6 +58,21 @@ pub(crate) fn read_record(
             }
         }
     }
+}
+
+/// The `width` bytes of `node` in `tree`, or an error when the node lies past the end of the tree.
+///
+/// Every sum is checked, so a node index near `u32::MAX` is an error and never an overflow.
+fn node_bytes(tree: &[u8], node: u32, width: usize) -> Result<&[u8], MmdbError> {
+    let start = usize::try_from(node)
+        .ok()
+        .and_then(|node| node.checked_mul(width))
+        .ok_or_else(|| MmdbError::InvalidDatabase("search tree node offset overflow".to_owned()))?;
+    let end = start
+        .checked_add(width)
+        .ok_or_else(|| MmdbError::InvalidDatabase("search tree node offset overflow".to_owned()))?;
+    tree.get(start..end)
+        .ok_or_else(|| MmdbError::InvalidDatabase("search tree truncated".to_owned()))
 }
 
 /// Precomputes the starting node for IPv4 lookups inside an IPv6 search tree (`::/96`).

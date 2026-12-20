@@ -24,8 +24,8 @@ pub(crate) const METADATA_MARKER: &[u8] = b"\xAB\xCD\xEFMaxMind.com";
 /// resource limits (`max_depth = 512`, `max_values = 65,536`, `max_payload_bytes = 2 MiB`)
 /// plus a 512 MiB in-memory file size guard.
 ///
-/// PHP equivalent: hardcoded decoder limits in `MaxMind\Db\Reader\Decoder`
-/// (made configurable here alongside `max_file_size`).
+/// PHP equivalent: the limits `MaxMind\Db\Reader` applies to nesting, decoded values and payload
+/// size while decoding a record, made configurable here alongside `max_file_size`.
 ///
 /// ```
 /// use laravel_rust_mmdb_core::{

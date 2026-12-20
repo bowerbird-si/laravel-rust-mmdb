@@ -13,7 +13,7 @@ For vulnerability reporting and supported versions, see [SECURITY.md](../SECURIT
 ## What this package enforces
 
 1. **Zero `unsafe` code and no `mmap`:** Both `laravel-rust-mmdb-core` and `laravel-rust-mmdb` compile with `#![forbid(unsafe_code)]`, `#![deny(missing_docs)]`, and denied `clippy::unwrap_used` / `clippy::expect_used`. Reading regular files into an owned immutable `Arc<[u8]>` prevents `SIGBUS` crashes when background updaters replace or truncate `.mmdb` files on disk.
-2. **Bounded file loading:** `Reader::open` checks `metadata.is_file()` and `len <= max_file_size` (default 512 MiB) before allocating, then reads through `io::Read::take(max_file_size + 1)` so a file growing between `stat` and `read` cannot exhaust memory.
+2. **Bounded file loading:** `Reader::open` opens the file non-blocking on Unix (`O_NONBLOCK`), requires a regular file (a directory, device or named pipe is `InvalidDatabase` and a pipe never waits for a writer), and checks `len <= max_file_size` (default 512 MiB) before allocating. It then reads through `io::Read::take(max_file_size + 1)`, so a file growing between `metadata` and `read` cannot exhaust memory.
 3. **Eager section isolation:** On open, the reader searches at most the trailing 128 KiB for the last metadata marker, validates `node_count * node_byte_size + 16 <= metadata_marker_offset` with checked arithmetic, isolates data-section reads to `[data_section_start, metadata_marker_offset)`, and isolates metadata reads to `[metadata_start, file_size)`.
 4. **Bounded iterative data decoding:**
    - Explicit heap stack (`Vec<Frame>`) prevents call-stack overflow even at deep nesting.

@@ -24,14 +24,14 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 103
+count = 141
 source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-16
+verified = 2026-12-20
 
-# Shared 45-row ability matrix covering maxmind-db/reader v1.15.0 observable behaviour.
+# Shared 52-row ability matrix covering maxmind-db/reader v1.15.0 observable behaviour.
 
 # --- Reader Lifecycle & Opening (5) ---
 
@@ -44,6 +44,7 @@ tests = [
   "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::reader_open_file_and_from_bytes_enforce_max_file_size",
   "conformance/cases/errors_and_limits.json#error-missing-file",
   "conformance/cases/errors_and_limits.json#error-open-directory",
+  "conformance/cases/errors_and_limits.json#error-empty-file",
 ]
 
 [[ability]]
@@ -84,6 +85,15 @@ status = "diverged"
 reason = "Reader backs lookups with an immutable in-memory buffer and stack-local decode budgets instead of a shared mutable file stream cursor, so concurrent and reentrant lookups succeed safely (Send + Sync) rather than failing (ADR 0003)."
 tests = [
   "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::reader_concurrent_lookups_reentrancy_safe",
+]
+
+[[ability]]
+id = "reader.max_file_size"
+upstream = "Reader::__construct(string $database) opens a database file of any size"
+status = "diverged"
+reason = "The reader loads the whole database into memory, so `Reader::open` refuses a file larger than `max_file_size` (512 MiB by default, configurable) with `LimitExceeded` instead of allocating without bound. PHP has no such bound."
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::reader_open_file_and_from_bytes_enforce_max_file_size",
 ]
 
 # --- Metadata (11) ---
@@ -203,6 +213,48 @@ tests = [
   "conformance/cases/errors_and_limits.json#error-marker-past-128kib",
   "conformance/cases/errors_and_limits.json#error-metadata-not-map",
   "conformance/cases/errors_and_limits.json#error-metadata-missing-node-count",
+  "conformance/cases/errors_and_limits.json#error-marker-only",
+]
+
+[[ability]]
+id = "metadata.field_types"
+upstream = "Metadata::__construct() type and range validation of metadata fields"
+status = "diverged"
+reason = "Metadata fields are held in the types the MaxMind DB format names: the format versions must fit 16 bits, `node_count` 32 bits and `build_epoch` 64 bits, `database_type` and every `description` value must be a `utf8_string`, `languages` an array and `description` a map. Anything else is `InvalidDatabase`. PHP accepts any non-negative integer for the versions and `build_epoch`, decodes `bytes` where a string is expected, a map as `languages` and an array as `description`, and opens a database whose `node_count` exceeds 32 bits."
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/conformance.rs::conformance_differences",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::metadata_unknown_extra_keys_and_bad_description_validation",
+  "conformance/cases/differences.json#diff-major-version-above-16-bit",
+  "conformance/cases/differences.json#diff-build-epoch-above-64-bit",
+  "conformance/cases/differences.json#diff-node-count-above-32-bit",
+  "conformance/cases/differences.json#diff-languages-as-map",
+  "conformance/cases/differences.json#diff-description-as-array",
+  "conformance/cases/differences.json#diff-database-type-as-bytes",
+  "conformance/cases/differences.json#diff-database-type-invalid-utf8",
+  "conformance/cases/differences.json#diff-description-bytes-value",
+]
+
+[[ability]]
+id = "metadata.layout_check"
+upstream = "Metadata derived sizes: search tree larger than the file"
+status = "diverged"
+reason = "On open, the reader checks that the search tree and the 16-byte separator end at or before the metadata marker and refuses the database otherwise (`InvalidDatabase`). PHP opens such a database and every lookup then fails."
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/conformance.rs::conformance_differences",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::metadata_truncated_search_tree_rejected_eagerly",
+  "conformance/cases/differences.json#diff-tree-larger-than-file",
+]
+
+[[ability]]
+id = "metadata.duplicate_keys"
+upstream = "Metadata map with a repeated key"
+status = "diverged"
+reason = "A key that appears twice in the metadata map or in `description` makes the database `InvalidDatabase`, as the MaxMind DB format requires unique keys. PHP keeps the last value."
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/conformance.rs::conformance_differences",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::metadata_duplicate_keys_rejected",
+  "conformance/cases/differences.json#diff-duplicate-metadata-key",
+  "conformance/cases/differences.json#diff-duplicate-description-key",
 ]
 
 # --- Search Tree & IP Lookups (10) ---
@@ -314,6 +366,7 @@ tests = [
   "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::lookup_typed_ip_and_invalid_ip_formats",
   "conformance/cases/errors_and_limits.json#error-ipv6-in-ipv4-db",
   "conformance/cases/errors_and_limits.json#error-ipv4-mapped-v6-in-ipv4-db",
+  "conformance/cases/errors_and_limits.json#error-ipv6-long-form-in-ipv4-db",
 ]
 
 [[ability]]
@@ -327,6 +380,16 @@ tests = [
   "conformance/cases/errors_and_limits.json#error-invalid-ip-empty",
   "conformance/cases/errors_and_limits.json#error-invalid-ip-cidr",
   "conformance/cases/errors_and_limits.json#error-invalid-ip-whitespace",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-leading-zero",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-nul-byte",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-tab",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-short",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-hex-form",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-trailing-dot",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-plus",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-encoded-zone",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-newline",
+  "conformance/cases/errors_and_limits.json#error-invalid-ip-long",
 ]
 
 # --- Data Section Decoder (15) ---
@@ -499,6 +562,51 @@ tests = [
   "conformance/cases/errors_and_limits.json#error-deprecated-end-marker-type",
   "conformance/cases/errors_and_limits.json#error-unknown-type",
   "conformance/cases/errors_and_limits.json#error-truncated-string",
+  "conformance/cases/errors_and_limits.json#error-oversized-int32-eight-bytes",
+]
+
+[[ability]]
+id = "decoder.string_types"
+upstream = "Decoder types 2 (utf8_string) and 4 (bytes) as PHP strings, including as map keys"
+status = "diverged"
+reason = "`Value` keeps `utf8_string` and `bytes` apart, so a type 2 string that is not valid UTF-8 and a map key of any type other than `utf8_string` (including `bytes`) are `InvalidDatabase`. PHP decodes both types to `string`, returns invalid UTF-8 unchanged and accepts a `bytes` key."
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/conformance.rs::conformance_differences",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_strict_utf8_boolean_and_integer_widths",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_map_semantics_and_bytes_key_rejection",
+  "conformance/cases/differences.json#diff-string-invalid-utf8",
+  "conformance/cases/differences.json#diff-bytes-map-key",
+  "conformance/cases/differences.json#diff-bytes-map-key-pointer",
+]
+
+[[ability]]
+id = "decoder.scalar_widths"
+upstream = "Decoder integer and boolean sizes"
+status = "diverged"
+reason = "Each type's own width is enforced before reading: `uint16` up to 2 bytes, `uint32` 4, `int32` 4, `uint64` 8, `uint128` 16, and a boolean of size 0 or 1 only. PHP decodes an unsigned integer from any width up to 16 bytes whatever its type and reads any boolean size above 0 as true; it does reject an `int32` wider than 4 bytes and any integer wider than 16 bytes, as the port does."
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/conformance.rs::conformance_differences",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::decoder_strict_utf8_boolean_and_integer_widths",
+  "conformance/cases/differences.json#diff-boolean-size-2",
+  "conformance/cases/differences.json#diff-boolean-size-extended",
+  "conformance/cases/differences.json#diff-uint16-three-bytes",
+  "conformance/cases/differences.json#diff-uint16-eight-bytes",
+  "conformance/cases/differences.json#diff-uint32-five-bytes",
+  "conformance/cases/differences.json#diff-uint64-sixteen-bytes",
+]
+
+[[ability]]
+id = "decoder.section_bounds"
+upstream = "Decoder reads past the end of the data section"
+status = "diverged"
+reason = "The decoder reads only inside the data section. A record truncated at its end, or a pointer aiming past it, is `InvalidDatabase`. PHP keeps reading into the 16-byte separator and the metadata, and returns whatever it finds there."
+tests = [
+  "crates/laravel-rust-mmdb-core/tests/conformance.rs::conformance_differences",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::security_custom_decoder_limits_and_section_isolation",
+  "conformance/cases/differences.json#diff-truncated-map-value",
+  "conformance/cases/differences.json#diff-truncated-uint16",
+  "conformance/cases/differences.json#diff-truncated-string",
+  "conformance/cases/differences.json#diff-pointer-into-metadata",
 ]
 
 # --- Resource Limits & Corrupt Database Defence (4) ---

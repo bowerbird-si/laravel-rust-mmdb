@@ -1,0 +1,485 @@
+{
+    "generated_by": {
+        "format_version": 1,
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "maxmind-db/reader": "v1.15.0"
+        },
+        "extensions": {
+            "gmp": "8.4.27",
+            "maxminddb": "absent"
+        }
+    },
+    "group": "differences",
+    "cases": [
+        {
+            "id": "diff-major-version-above-16-bit",
+            "ability": "metadata.field_types",
+            "op": "open_and_metadata",
+            "db": "diff_meta_major_version_wide.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 70000,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-Difference",
+                    "description": {
+                        "en": "Synthetic MMDB test database"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 32,
+                    "record_size": 24,
+                    "search_tree_size": 192
+                }
+            },
+            "notes": "Documented difference. binary_format_major_version 70000 (uint32): PHP exposes 70000."
+        },
+        {
+            "id": "diff-build-epoch-above-64-bit",
+            "ability": "metadata.field_types",
+            "op": "open_and_metadata",
+            "db": "diff_meta_build_epoch_wide.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "18446744073709551621",
+                    "database_type": "Synthetic-Difference",
+                    "description": {
+                        "en": "Synthetic MMDB test database"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 32,
+                    "record_size": 24,
+                    "search_tree_size": 192
+                }
+            },
+            "notes": "Documented difference. build_epoch 2^64 + 5 (uint128): PHP exposes it as a decimal string."
+        },
+        {
+            "id": "diff-node-count-above-32-bit",
+            "ability": "metadata.field_types",
+            "op": "open_and_metadata",
+            "db": "diff_meta_node_count_wide.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-Difference",
+                    "description": {
+                        "en": "Synthetic MMDB test database"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 4294967296,
+                    "record_size": 24,
+                    "search_tree_size": 25769803776
+                }
+            },
+            "notes": "Documented difference. node_count 2^32 (uint64): PHP opens the database and fails on every lookup."
+        },
+        {
+            "id": "diff-tree-larger-than-file",
+            "ability": "metadata.derived_sizes",
+            "op": "open_and_metadata",
+            "db": "diff_meta_node_count_too_large.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-Difference",
+                    "description": {
+                        "en": "Synthetic MMDB test database"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 100,
+                    "record_size": 24,
+                    "search_tree_size": 600
+                }
+            },
+            "notes": "Documented difference. node_count 100 in a one-node file: PHP opens the database and fails on every lookup; the port checks the layout when opening."
+        },
+        {
+            "id": "diff-languages-as-map",
+            "ability": "metadata.field_types",
+            "op": "open_and_metadata",
+            "db": "diff_meta_languages_map.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-Difference",
+                    "description": {
+                        "en": "Synthetic MMDB test database"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "x"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 32,
+                    "record_size": 24,
+                    "search_tree_size": 192
+                }
+            },
+            "notes": "Documented difference. languages encoded as a map of strings: PHP cannot tell a map from an array."
+        },
+        {
+            "id": "diff-description-as-array",
+            "ability": "metadata.field_types",
+            "op": "open_and_metadata",
+            "db": "diff_meta_description_array.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-Difference",
+                    "description": [
+                        "a",
+                        "b"
+                    ],
+                    "ip_version": 4,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 32,
+                    "record_size": 24,
+                    "search_tree_size": 192
+                }
+            },
+            "notes": "Documented difference. description encoded as an array of strings."
+        },
+        {
+            "id": "diff-database-type-as-bytes",
+            "ability": "metadata.field_types",
+            "op": "open_and_metadata",
+            "db": "diff_meta_database_type_bytes.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-Difference",
+                    "description": {
+                        "en": "Synthetic MMDB test database"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 32,
+                    "record_size": 24,
+                    "search_tree_size": 192
+                }
+            },
+            "notes": "Documented difference. database_type encoded with the bytes type: PHP decodes it as a string."
+        },
+        {
+            "id": "diff-database-type-invalid-utf8",
+            "ability": "metadata.field_types",
+            "op": "open_and_metadata_type_hex",
+            "db": "diff_meta_database_type_invalid_utf8.mmdb",
+            "expected": {
+                "status": "ok",
+                "database_type_hex": "fffe"
+            },
+            "notes": "Documented difference. database_type holding two bytes that are not UTF-8: PHP returns them unchanged."
+        },
+        {
+            "id": "diff-description-bytes-value",
+            "ability": "metadata.field_types",
+            "op": "open_and_metadata",
+            "db": "diff_meta_description_bytes_value.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-Difference",
+                    "description": {
+                        "en": "x"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 32,
+                    "record_size": 24,
+                    "search_tree_size": 192
+                }
+            },
+            "notes": "Documented difference. A description value encoded with the bytes type."
+        },
+        {
+            "id": "diff-duplicate-metadata-key",
+            "ability": "metadata.duplicate_keys",
+            "op": "open_and_metadata",
+            "db": "diff_meta_duplicate_key.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-Second",
+                    "description": {},
+                    "ip_version": 4,
+                    "languages": [],
+                    "node_byte_size": 6,
+                    "node_count": 1,
+                    "record_size": 24,
+                    "search_tree_size": 6
+                }
+            },
+            "notes": "Documented difference. database_type appears twice in the metadata map: PHP keeps the last value."
+        },
+        {
+            "id": "diff-duplicate-description-key",
+            "ability": "metadata.duplicate_keys",
+            "op": "open_and_metadata",
+            "db": "diff_meta_duplicate_description_key.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-First",
+                    "description": {
+                        "en": "second"
+                    },
+                    "ip_version": 4,
+                    "languages": [],
+                    "node_byte_size": 6,
+                    "node_count": 1,
+                    "record_size": 24,
+                    "search_tree_size": 6
+                }
+            },
+            "notes": "Documented difference. en appears twice in description: PHP keeps the last value."
+        },
+        {
+            "id": "diff-string-invalid-utf8",
+            "ability": "decoder.string_types",
+            "op": "get",
+            "db": "diff_data_invalid_utf8.mmdb",
+            "ip": "192.0.2.1",
+            "bytes_fields": [
+                "s"
+            ],
+            "expected": {
+                "status": "ok",
+                "record": {
+                    "s": {
+                        "$bytes_hex": "fffe"
+                    }
+                }
+            },
+            "notes": "Documented difference. A utf8_string holding two bytes that are not UTF-8: PHP returns them unchanged."
+        },
+        {
+            "id": "diff-bytes-map-key",
+            "ability": "decoder.string_types",
+            "op": "get",
+            "db": "diff_data_bytes_key.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "record": {
+                    "k": 1
+                }
+            },
+            "notes": "Documented difference. A map key encoded with the bytes type: PHP accepts it."
+        },
+        {
+            "id": "diff-bytes-map-key-pointer",
+            "ability": "decoder.string_types",
+            "op": "get",
+            "db": "diff_data_bytes_key_pointer.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "record": {
+                    "k": 1
+                }
+            },
+            "notes": "Documented difference. A pointer to a bytes value used as a map key: PHP accepts it."
+        },
+        {
+            "id": "diff-boolean-size-2",
+            "ability": "decoder.scalar_widths",
+            "op": "get",
+            "db": "diff_data_boolean_2.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "record": true
+            },
+            "notes": "Documented difference. A boolean of size 2: PHP returns true."
+        },
+        {
+            "id": "diff-boolean-size-extended",
+            "ability": "decoder.scalar_widths",
+            "op": "get",
+            "db": "diff_data_boolean_extended.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "record": true
+            },
+            "notes": "Documented difference. A boolean of size 65,821: PHP returns true."
+        },
+        {
+            "id": "diff-uint16-three-bytes",
+            "ability": "decoder.scalar_widths",
+            "op": "get",
+            "db": "diff_data_uint16_width_3.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "record": 66051
+            },
+            "notes": "Documented difference. A uint16 three bytes wide: PHP decodes 66051."
+        },
+        {
+            "id": "diff-uint16-eight-bytes",
+            "ability": "decoder.scalar_widths",
+            "op": "get",
+            "db": "diff_data_uint16_width_8.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "record": 2
+            },
+            "notes": "Documented difference. A uint16 eight bytes wide: PHP decodes 2."
+        },
+        {
+            "id": "diff-uint32-five-bytes",
+            "ability": "decoder.scalar_widths",
+            "op": "get",
+            "db": "diff_data_uint32_width_5.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "record": 2
+            },
+            "notes": "Documented difference. A uint32 five bytes wide: PHP decodes 2."
+        },
+        {
+            "id": "diff-uint64-sixteen-bytes",
+            "ability": "decoder.scalar_widths",
+            "op": "get",
+            "db": "diff_data_uint64_width_16.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "record": "5"
+            },
+            "notes": "Documented difference. A uint64 sixteen bytes wide: PHP decodes a decimal string."
+        },
+        {
+            "id": "diff-truncated-map-value",
+            "ability": "decoder.section_bounds",
+            "op": "get",
+            "db": "diff_data_truncated_map_value.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "record": {
+                    "k": "248959866033147235759566435"
+                }
+            },
+            "notes": "Documented difference. A map whose value is missing: PHP reads the metadata marker as the value."
+        },
+        {
+            "id": "diff-truncated-uint16",
+            "ability": "decoder.section_bounds",
+            "op": "get",
+            "db": "diff_data_truncated_uint16.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "record": 427
+            },
+            "notes": "Documented difference. A uint16 of two bytes with one byte present: PHP reads the first marker byte as the second byte."
+        },
+        {
+            "id": "diff-truncated-string",
+            "ability": "decoder.section_bounds",
+            "op": "get",
+            "db": "diff_data_truncated_string.mmdb",
+            "ip": "192.0.2.1",
+            "bytes_fields": [
+                "s"
+            ],
+            "expected": {
+                "status": "ok",
+                "record": {
+                    "s": {
+                        "$bytes_hex": "616263abcdef4d61784d696e642e636f6de95b62696e6172795f666f726d61745f6d616a6f725f76"
+                    }
+                }
+            },
+            "notes": "Documented difference. A string of 40 bytes with three present: PHP returns the marker and metadata bytes too."
+        },
+        {
+            "id": "diff-pointer-into-metadata",
+            "ability": "decoder.section_bounds",
+            "op": "get",
+            "db": "diff_data_pointer_into_metadata.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "record": {
+                    "p": {
+                        "binary_format_major_version": 2,
+                        "binary_format_minor_version": 0,
+                        "build_epoch": 1765843200,
+                        "database_type": "Synthetic-Difference",
+                        "description": {
+                            "en": "Synthetic MMDB test database"
+                        },
+                        "ip_version": 4,
+                        "languages": [
+                            "en"
+                        ],
+                        "node_count": 32,
+                        "record_size": 24
+                    }
+                }
+            },
+            "notes": "Documented difference. A pointer past the data section: PHP returns the metadata map as the value."
+        }
+    ]
+}

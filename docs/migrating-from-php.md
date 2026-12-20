@@ -65,15 +65,21 @@ reader.close()?;
 | `\BadMethodCallException` (read/close on closed reader) | `MmdbError::Closed` |
 | `InvalidDatabaseException` (corrupt file, bad metadata/tree/types) | `MmdbError::InvalidDatabase(String)` |
 | `InvalidDatabaseException` (depth, value count, or payload limit) | `MmdbError::LimitExceeded { kind, limit }` |
+| `ValueError` from `inet_pton()` (a NUL byte in the address) | `MmdbError::InvalidIpAddress(String)`, like any other malformed address |
 
 ## Deliberate differences from PHP
 
-Every deliberate difference is recorded in [`parity.toml`](../parity.toml) and [`design/decisions/`](../design/decisions/):
+Every deliberate difference is a `diverged` row in [`parity.toml`](../parity.toml). The [troubleshooting page](troubleshooting.md) names the error you get for each. Code that relied on PHP being lenient needs a change; code that reads a well-formed database, such as one written by the official writer, behaves the same.
 
 1. **Concurrent and reentrant lookups (`reader.reentrancy`):** PHP uses a shared mutable file stream cursor and throws `\BadMethodCallException` if a lookup is re-entered on the same `Reader`. Rust backs `Reader` with an immutable `Arc<[u8]>` buffer and per-call stack-local decode budgets, so `Reader` is `Send + Sync` and concurrent lookups succeed safely instead of failing.
-2. **In-memory file size cap (`max_file_size`):** `Reader::open` enforces a default 512 MiB cap (configurable via `ReaderOptions::with_max_file_size` or `MMDB_MAX_FILE_SIZE`) before loading the file into memory.
-3. **Native unsigned 64-bit and 128-bit integers:** `Value::Uint64(u64)` and `Value::Uint128(u128)` (plus `Metadata.build_epoch: u64`) are stored natively instead of switching to decimal strings above `PHP_INT_MAX` or requiring `ext-gmp`.
-4. **Strict MaxMind DB v2 format validation (ADR 0002):** Rejects duplicate keys in the metadata map and its `description` map, rejects invalid UTF-8 bytes in type 2 strings, rejects non-string map keys (including `bytes`), rejects oversized integer widths before reading, and rejects booleans with control size `> 1`.
+2. **File size cap (`reader.max_file_size`):** `Reader::open` refuses a file larger than `max_file_size` (512 MiB by default, configurable via `ReaderOptions::with_max_file_size` or `MMDB_MAX_FILE_SIZE`) with `LimitExceeded`. PHP opens a file of any size.
+3. **Metadata field types (`metadata.field_types`):** the database is refused on open when a format version does not fit 16 bits, `node_count` 32 bits or `build_epoch` 64 bits, when `database_type` or a `description` value is not a `utf8_string`, when `languages` is not an array or when `description` is not a map. PHP accepts all of these.
+4. **Search tree checked on open (`metadata.layout_check`):** a database whose search tree and separator run past the metadata marker is refused on open. PHP opens it and every lookup throws `InvalidDatabaseException`.
+5. **Repeated metadata keys (`metadata.duplicate_keys`):** refused on open. PHP keeps the last value.
+6. **String types (`decoder.string_types`):** a `utf8_string` that is not valid UTF-8, or a map key that is not a `utf8_string` (including `bytes`), fails the lookup with `InvalidDatabase`. PHP returns the bytes unchanged and accepts the key.
+7. **Integer and boolean widths (`decoder.scalar_widths`):** an integer wider than its type (`uint16` up to 2 bytes, `uint32` 4, `int32` 4, `uint64` 8, `uint128` 16) or a boolean of a size other than 0 or 1 fails the lookup. PHP decodes the integer from up to 16 bytes and reads the boolean as true.
+8. **Data section bounds (`decoder.section_bounds`):** a record cut off at the end of the data section, or a pointer aiming past it, fails the lookup. PHP reads on into the separator and the metadata.
+9. **Native unsigned 64-bit and 128-bit integers:** `Value::Uint64(u64)` and `Value::Uint128(u128)` (plus `Metadata.build_epoch: u64`) are stored natively instead of switching to decimal strings above `PHP_INT_MAX` or requiring `ext-gmp`.
 
 ## Migration traps
 
