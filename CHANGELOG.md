@@ -6,6 +6,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-20
+
 ### Added
 
 - Framework-free `laravel-rust-mmdb-core` crate implementing MaxMind DB (`.mmdb`) v2 reading in pure safe Rust (`#![forbid(unsafe_code)]`), including `Reader`, `ReaderOptions`, `Metadata`, `Value`, `MmdbError`, `LimitKind`, and `decode_data_value`.

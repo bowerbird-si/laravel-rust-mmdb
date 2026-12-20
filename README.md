@@ -1,7 +1,7 @@
 # laravel-rust-mmdb
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-mmdb/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-mmdb/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-mmdb/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20146%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-mmdb/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-mmdb/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-mmdb?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-mmdb) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-mmdb?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-mmdb) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20146%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Independent Rust implementation of the behaviour of [`maxmind-db/reader`](https://github.com/maxmind/MaxMind-DB-Reader-php): MaxMind DB (`.mmdb`) binary database reader for Laravel for Rust.
@@ -9,13 +9,11 @@ Independent Rust implementation of the behaviour of [`maxmind-db/reader`](https:
 It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
 that PHP itself generates.
 
-**Status:** in development, not released yet.
-
 ## Quick start
 
 ```toml
 [dependencies]
-laravel-rust-mmdb = { git = "https://github.com/bowerbird-si/laravel-rust-mmdb" }
+laravel-rust-mmdb = "0.1"
 ```
 
 ```rust

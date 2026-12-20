@@ -14,14 +14,14 @@ Add `laravel-rust-mmdb` to `Cargo.toml`:
 
 ```toml
 [dependencies]
-laravel-rust-mmdb = { git = "https://github.com/bowerbird-si/laravel-rust-mmdb" }
+laravel-rust-mmdb = "0.1"
 ```
 
 For the framework-free core reader (it depends only on `libc`, on Unix):
 
 ```toml
 [dependencies]
-laravel-rust-mmdb-core = { git = "https://github.com/bowerbird-si/laravel-rust-mmdb" }
+laravel-rust-mmdb-core = "0.1"
 ```
 
 ## Minimal lookup
