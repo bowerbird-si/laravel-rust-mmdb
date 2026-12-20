@@ -2,7 +2,7 @@
 //! MaxMind DB (`.mmdb`) binary database reader for Laravel for Rust.
 //!
 //! Re-exports the framework-free [`laravel_rust_mmdb_core`] reader alongside
-//! [`MmdbConfig`], [`MmdbService`], and [`MmdbServiceProvider`] for Laravel for Rust 0.3
+//! [`MmdbConfig`], [`MmdbService`], and [`MmdbServiceProvider`] for Laravel for Rust 0.4
 //! container integration.
 //!
 //! Upstream behaviour reference: <https://github.com/maxmind/MaxMind-DB-Reader-php>

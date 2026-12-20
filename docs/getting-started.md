@@ -6,7 +6,7 @@ Install `laravel-rust-mmdb`, open a MaxMind DB file from disk or memory, inspect
 
 - Rust 1.99 or newer (edition 2024).
 - A MaxMind DB v2 (`.mmdb`) file on disk or in memory.
-- For framework integration: `laravel-rust` 0.3. If you do not use Laravel for Rust, depend on `laravel-rust-mmdb-core` instead.
+- For framework integration: `laravel-rust` 0.4. If you do not use Laravel for Rust, depend on `laravel-rust-mmdb-core` instead.
 
 ## Installation
 

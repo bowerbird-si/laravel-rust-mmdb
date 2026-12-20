@@ -87,7 +87,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-mmdb/blob/main/docs
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-mmdb` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
+| `laravel-rust-mmdb` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
 | `laravel-rust-mmdb-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 

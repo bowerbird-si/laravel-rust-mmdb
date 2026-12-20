@@ -1,4 +1,4 @@
-//! Integration tests for the Laravel for Rust 0.3 `MmdbServiceProvider`, `MmdbConfig`,
+//! Integration tests for the Laravel for Rust 0.4 `MmdbServiceProvider`, `MmdbConfig`,
 //! and `MmdbService` adapter.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
