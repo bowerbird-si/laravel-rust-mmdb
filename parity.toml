@@ -24,7 +24,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 141
+count = 146
 source = "self"
 
 [parity]
@@ -94,6 +94,7 @@ status = "diverged"
 reason = "The reader loads the whole database into memory, so `Reader::open` refuses a file larger than `max_file_size` (512 MiB by default, configurable) with `LimitExceeded` instead of allocating without bound. PHP has no such bound."
 tests = [
   "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::reader_open_file_and_from_bytes_enforce_max_file_size",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::default_limits_match_the_documentation",
 ]
 
 # --- Metadata (11) ---
@@ -214,6 +215,8 @@ tests = [
   "conformance/cases/errors_and_limits.json#error-metadata-not-map",
   "conformance/cases/errors_and_limits.json#error-metadata-missing-node-count",
   "conformance/cases/errors_and_limits.json#error-marker-only",
+  "conformance/cases/errors_and_limits.json#metadata-marker-at-window-edge",
+  "conformance/cases/errors_and_limits.json#error-marker-one-byte-too-far",
 ]
 
 [[ability]]
@@ -288,6 +291,7 @@ upstream = "24-bit search tree node traversal (6-byte nodes)"
 status = "covered"
 core = true
 tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::lookup_reads_every_byte_of_a_record",
   "conformance/cases/lookup_ipv4.json#ipv4-24-base-subnet",
 ]
 
@@ -297,7 +301,7 @@ upstream = "28-bit search tree node traversal (7-byte nodes)"
 status = "covered"
 core = true
 tests = [
-  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::lookup_record_size_28_exercises_high_nibbles",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::lookup_reads_every_byte_of_a_record",
   "conformance/cases/lookup_ipv4.json#ipv4-28-base-subnet",
   "conformance/cases/lookup_ipv4.json#ipv4-28-host-override",
   "conformance/cases/lookup_ipv4.json#ipv4-28-not-found",
@@ -311,6 +315,7 @@ upstream = "32-bit search tree node traversal (8-byte nodes)"
 status = "covered"
 core = true
 tests = [
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::lookup_reads_every_byte_of_a_record",
   "conformance/cases/lookup_ipv4.json#ipv4-32-base-subnet",
   "conformance/cases/lookup_ipv4.json#ipv4-32-host-override",
   "conformance/cases/lookup_ipv4.json#ipv4-32-not-found",
@@ -404,6 +409,7 @@ tests = [
   "conformance/cases/pointers.json#pointer-ss1-19bit-offset",
   "conformance/cases/pointers.json#pointer-ss2-27bit-offset",
   "conformance/cases/pointers.json#pointer-ss3-32bit-offset",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::pointer_27_bit_uses_every_value_bit",
 ]
 
 [[ability]]
@@ -544,6 +550,7 @@ status = "covered"
 core = true
 tests = [
   "conformance/cases/data_types.json#types-extended-sizes",
+  "crates/laravel-rust-mmdb-core/tests/unit_and_security.rs::extended_size_uses_every_size_byte",
 ]
 
 [[ability]]
@@ -637,6 +644,9 @@ tests = [
   "conformance/cases/errors_and_limits.json#error-value-limit-fanout",
   "conformance/cases/errors_and_limits.json#error-value-limit-array-header",
   "conformance/cases/errors_and_limits.json#error-value-limit-map-header",
+  "conformance/cases/errors_and_limits.json#error-values-65537-over",
+  "conformance/cases/errors_and_limits.json#limit-map-values-at-limit-ok",
+  "conformance/cases/errors_and_limits.json#error-map-values-65537-over",
 ]
 
 [[ability]]

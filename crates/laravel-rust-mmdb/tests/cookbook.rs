@@ -103,6 +103,49 @@ async fn recipe_3_laravel_provider_and_reload() {
     assert_eq!(service.metadata().unwrap().database_type, "Synthetic-DualStack");
 }
 
+// docs/getting-started.md and docs/home.toml: the guide's two snippets, as the guide shows them.
+fn lookup_example(path: &str) -> Result<(), MmdbError> {
+    let reader = Reader::open(path)?;
+    let meta = reader.metadata()?;
+    println!(
+        "{} (IPv{}, {}-bit records)",
+        meta.database_type, meta.ip_version, meta.record_size
+    );
+
+    let (record, prefix_len) = reader.get_with_prefix_len("192.0.2.10")?;
+    if let Some(value) = record {
+        let city = value
+            .get_path(&["city", "names", "en"])
+            .and_then(Value::as_str)
+            .unwrap_or("unknown");
+        println!("192.0.2.10/{prefix_len} -> {city}");
+    }
+
+    reader.close()?;
+    Ok(())
+}
+
+async fn boot_example(path: std::path::PathBuf) {
+    let app = Application::configure()
+        .with_providers(|providers| {
+            providers.add(MmdbServiceProvider::new());
+        })
+        .with_config(move |config, _| {
+            config.section_mut::<MmdbConfig>().database_path = Some(path);
+        })
+        .create();
+
+    let service = app.resolve::<MmdbService>().await;
+    let _record = service.get("192.0.2.10");
+}
+
+#[tokio::test]
+async fn guide_snippets_run() {
+    let path = fixture_db("synth_ipv4_24.mmdb");
+    lookup_example(path.to_str().unwrap()).unwrap();
+    boot_example(path).await;
+}
+
 // Recipe 4: Open an untrusted .mmdb upload with tight bounds and typed error matching.
 #[test]
 fn recipe_4_tight_limits_for_untrusted_upload() {

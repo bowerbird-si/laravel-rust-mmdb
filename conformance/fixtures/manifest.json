@@ -22,6 +22,8 @@
         "broken_depth_513.mmdb",
         "broken_empty_file.mmdb",
         "broken_extended_type_zero.mmdb",
+        "broken_map_value_limit_over_by_one.mmdb",
+        "broken_marker_one_byte_too_far.mmdb",
         "broken_marker_only.mmdb",
         "broken_marker_too_far.mmdb",
         "broken_metadata_bad_ip_version.mmdb",
@@ -48,6 +50,7 @@
         "broken_unknown_type.mmdb",
         "broken_value_limit_fanout.mmdb",
         "broken_value_limit_over_array.mmdb",
+        "broken_value_limit_over_by_one.mmdb",
         "broken_value_limit_over_map.mmdb",
         "diff_data_boolean_2.mmdb",
         "diff_data_boolean_extended.mmdb",
@@ -83,6 +86,8 @@
         "synth_ipv6_32.mmdb",
         "synth_limits_ok.mmdb",
         "synth_major_v3.mmdb",
+        "synth_map_value_limit_ok.mmdb",
+        "synth_marker_at_window_edge.mmdb",
         "synth_no_ipv4_tree.mmdb",
         "synth_pointer_ss2.mmdb",
         "synth_pointers.mmdb"
@@ -90,11 +95,11 @@
     "files": {
         "data_types.json": 7,
         "differences.json": 24,
-        "errors_and_limits.json": 64,
+        "errors_and_limits.json": 69,
         "lookup_ipv4.json": 14,
         "lookup_ipv6.json": 18,
         "metadata.json": 10,
         "pointers.json": 4
     },
-    "total_cases": 141
+    "total_cases": 146
 }

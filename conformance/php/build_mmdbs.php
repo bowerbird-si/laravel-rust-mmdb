@@ -1034,6 +1034,28 @@ function buildAllSyntheticMmdbs(string $outputDir): array
     // Header-only oversized map (32,768 pairs -> 65,537 values > 65,536).
     $makeBrokenData('broken_value_limit_over_map.mmdb', MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_MAP, 32768));
 
+    // Exactly 65,537 values, one more than the limit, with every element present.
+    $makeBrokenData(
+        'broken_value_limit_over_by_one.mmdb',
+        MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_ARRAY, 65536) . str_repeat(MmdbEncoder::encodeUint16(1), 65536),
+    );
+
+    // A map at the value limit: 32,767 pairs are 65,534 values, 65,535 with the root.
+    $mapPairs = [];
+    for ($i = 0; $i < 32767; ++$i) {
+        $mapPairs[] = [MmdbEncoder::encodeString(sprintf('k%05d', $i)), MmdbEncoder::encodeUint16(1)];
+    }
+    $b = new MmdbTreeBuilder(4, 24);
+    $b->appendData(MmdbEncoder::encodeMapRaw($mapPairs));
+    $b->insertCidrData('192.0.2.1/32', 0);
+    $write('synth_map_value_limit_ok.mmdb', $b->buildDatabase([
+        'database_type' => ['t' => 'str', 'v' => 'Synthetic-MapLimit'],
+    ]));
+
+    // One pair more: 65,537 values with the root, every entry present.
+    $mapPairs[] = [MmdbEncoder::encodeString('k32767'), MmdbEncoder::encodeUint16(1)];
+    $makeBrokenData('broken_map_value_limit_over_by_one.mmdb', MmdbEncoder::encodeMapRaw($mapPairs));
+
     // Payload amplification > 2 MiB (UTF-8 string: 32 * 65535 + 33 = 2,097,153 bytes).
     $bufPayStr = MmdbEncoder::encodeString(str_repeat('s', 65535));
     $offPayArr = strlen($bufPayStr);
@@ -1072,6 +1094,17 @@ function buildAllSyntheticMmdbs(string $outputDir): array
         'broken_non_string_map_key.mmdb',
         MmdbEncoder::ctrlHeader(MmdbEncoder::TYPE_MAP, 1) . MmdbEncoder::encodeUint16(1) . MmdbEncoder::encodeString('val')
     );
+
+    // Zero bytes after the metadata move its marker away from the end of the file: the marker starts
+    // exactly 131,072 bytes before the end, the first byte of the window a reader searches, and then
+    // one byte further back.
+    $b = new MmdbTreeBuilder(4, 24);
+    $edgeRecord = $b->appendTyped(['t' => 'str', 'v' => 'ok']);
+    $b->insertCidrData('192.0.2.1/32', $edgeRecord);
+    $plain = $b->buildDatabase(['database_type' => ['t' => 'str', 'v' => 'Synthetic-MarkerEdge']]);
+    $markerFromEnd = strlen($plain) - strpos($plain, MmdbEncoder::METADATA_MARKER);
+    $write('synth_marker_at_window_edge.mmdb', $plain . str_repeat("\x00", 131072 - $markerFromEnd));
+    $write('broken_marker_one_byte_too_far.mmdb', $plain . str_repeat("\x00", 131072 - $markerFromEnd + 1));
 
     // Truncated string declaring 10,000 bytes when the file ends well before that.
     $b = new MmdbTreeBuilder(4, 24);

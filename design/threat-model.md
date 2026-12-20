@@ -29,5 +29,5 @@ MaxMind DB (`.mmdb`) files are binary structures containing an IP binary search 
 ## Verification
 
 - Unit, integration, and PHP conformance tests exercise every limit, boundary, and corrupt-file case using synthetic `.mmdb` databases.
-- Committed fuzz targets (`fuzz_open_and_lookup`, `fuzz_decoder`, `fuzz_ip_parsing`) continuously test arbitrary inputs for panics, hangs, and excessive allocations.
+- Committed fuzz targets (`fuzz_open_and_lookup`, `fuzz_decoder`, `fuzz_ip_parsing`) test arbitrary inputs for panics, hangs and excessive allocations when someone runs `cargo fuzz run <target>`; nothing schedules them. The release review of 20 Dec 2026 ran each for 90 seconds under an 8 GiB memory cap: 361,273, 2,359,189 and 12,893,862 executions, no crash, peak RSS under 560 MB.
 - Vulnerability reports follow [SECURITY.md](../SECURITY.md).

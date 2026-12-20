@@ -507,6 +507,52 @@
             "notes": "Truncated header declaring 32,768 map pairs (65,537 values) rejected before reading entries."
         },
         {
+            "id": "error-values-65537-over",
+            "ability": "security.max_values",
+            "op": "get",
+            "db": "broken_value_limit_over_by_one.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum number of values"
+            },
+            "notes": "An array of 65,536 elements with every element present: 65,537 values with the root, one more than the limit."
+        },
+        {
+            "id": "limit-map-values-at-limit-ok",
+            "ability": "security.max_values",
+            "op": "get_map_summary",
+            "db": "synth_map_value_limit_ok.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "ok",
+                "summary": {
+                    "len": 32767,
+                    "first_key": "k00000",
+                    "first_value": 1,
+                    "last_key": "k32766",
+                    "last_value": 1
+                }
+            },
+            "notes": "A map of 32,767 pairs: two values per pair, 65,535 values with the root, one under the limit."
+        },
+        {
+            "id": "error-map-values-65537-over",
+            "ability": "security.max_values",
+            "op": "get",
+            "db": "broken_map_value_limit_over_by_one.mmdb",
+            "ip": "192.0.2.1",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "The MaxMind DB file exceeds the maximum number of values"
+            },
+            "notes": "A map of 32,768 pairs with every entry present: 65,537 values with the root, one more than the limit."
+        },
+        {
             "id": "limit-payload-2mib-ok",
             "ability": "security.max_payload_bytes",
             "op": "get_payload_limit_ok",
@@ -906,6 +952,46 @@
                 "message": "The MaxMind DB file contains bad data"
             },
             "notes": "A metadata marker with no metadata map after it."
+        },
+        {
+            "id": "metadata-marker-at-window-edge",
+            "ability": "metadata.validation",
+            "op": "open_and_metadata",
+            "db": "synth_marker_at_window_edge.mmdb",
+            "expected": {
+                "status": "ok",
+                "metadata": {
+                    "binary_format_major_version": 2,
+                    "binary_format_minor_version": 0,
+                    "build_epoch": "1765843200",
+                    "database_type": "Synthetic-MarkerEdge",
+                    "description": {
+                        "en": "Synthetic MMDB test database"
+                    },
+                    "ip_version": 4,
+                    "languages": [
+                        "en"
+                    ],
+                    "node_byte_size": 6,
+                    "node_count": 32,
+                    "record_size": 24,
+                    "search_tree_size": 192
+                }
+            },
+            "notes": "The metadata marker starts exactly 131,072 bytes before the end of the file: the first byte of the 128 KiB window."
+        },
+        {
+            "id": "error-marker-one-byte-too-far",
+            "ability": "metadata.validation",
+            "op": "open_and_metadata",
+            "db": "broken_marker_one_byte_too_far.mmdb",
+            "expected": {
+                "status": "error",
+                "error_class": "MaxMind\\Db\\Reader\\InvalidDatabaseException",
+                "error_category": "invalid_database",
+                "message": "Error opening database file (dbs/broken_marker_one_byte_too_far.mmdb). Is this a valid MaxMind DB file?"
+            },
+            "notes": "The metadata marker starts 131,073 bytes before the end of the file: one byte outside the window."
         },
         {
             "id": "error-oversized-int32-eight-bytes",

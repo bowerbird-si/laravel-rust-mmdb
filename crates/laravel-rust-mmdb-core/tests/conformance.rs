@@ -428,6 +428,34 @@ fn run_fixture_case(case: &FixtureCase) {
                 summary["str_65821_sha256"].as_str().unwrap()
             );
         }
+        "get_map_summary" => {
+            let ip = case.ip.as_deref().expect("case.ip required");
+            let reader = Reader::open(&path).unwrap();
+            let rec = reader.get(ip).unwrap().expect("record must exist");
+            let map = rec.as_map().expect("record must be a map");
+            let summary = &case.expected["summary"];
+            assert_eq!(
+                map.len() as u64,
+                summary["len"].as_u64().unwrap(),
+                "case {}: map length",
+                case.id
+            );
+            for (which, entry) in [("first", map.iter().next()), ("last", map.iter().next_back())] {
+                let (key, value) = entry.expect("the map must not be empty");
+                assert_eq!(
+                    key.as_str(),
+                    summary[format!("{which}_key")].as_str().unwrap(),
+                    "case {}: {which} key",
+                    case.id
+                );
+                assert_eq!(
+                    value.as_u16().map(u64::from),
+                    summary[format!("{which}_value")].as_u64(),
+                    "case {}: {which} value",
+                    case.id
+                );
+            }
+        }
         "get_nested_array_depth" => {
             let ip = case.ip.as_deref().expect("case.ip required");
             let reader = Reader::open(&path).unwrap();

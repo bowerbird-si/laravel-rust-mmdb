@@ -229,6 +229,28 @@ function runCase(array $case, string $dbsDir): array
                     ],
                 ];
 
+            case 'get_map_summary':
+                $reader = new Reader($dbPath);
+                try {
+                    $rec = $reader->get($case['ip']);
+                } finally {
+                    $reader->close();
+                }
+                if (!is_array($rec)) {
+                    throw new RuntimeException('Expected map for map summary');
+                }
+                $keys = array_keys($rec);
+                return [
+                    'status' => 'ok',
+                    'summary' => [
+                        'len' => count($rec),
+                        'first_key' => $keys[0],
+                        'first_value' => $rec[$keys[0]],
+                        'last_key' => $keys[count($keys) - 1],
+                        'last_value' => $rec[$keys[count($keys) - 1]],
+                    ],
+                ];
+
             case 'get_nested_array_depth':
                 $reader = new Reader($dbPath);
                 try {

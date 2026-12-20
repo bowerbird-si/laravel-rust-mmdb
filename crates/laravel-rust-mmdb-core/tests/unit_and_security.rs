@@ -11,7 +11,8 @@ use std::thread;
 use std::time::Duration;
 
 use laravel_rust_mmdb_core::{
-    LimitKind, Metadata, MmdbError, Reader, ReaderOptions, Value, decode_data_value,
+    DEFAULT_MAX_DEPTH, DEFAULT_MAX_FILE_SIZE, DEFAULT_MAX_PAYLOAD_BYTES, DEFAULT_MAX_VALUES, LimitKind,
+    Metadata, MmdbError, Reader, ReaderOptions, Value, decode_data_value,
 };
 
 const METADATA_MARKER: &[u8] = b"\xAB\xCD\xEFMaxMind.com";
@@ -139,6 +140,20 @@ fn build_minimal_db(data_section: &[u8], raw_metadata: Option<&[u8]>) -> Vec<u8>
         buf.extend_from_slice(&meta);
     }
     buf
+}
+
+#[test]
+fn default_limits_match_the_documentation() {
+    // The README, the guide and the Go twin name these numbers.
+    assert_eq!(DEFAULT_MAX_FILE_SIZE, 512 * 1024 * 1024);
+    assert_eq!(DEFAULT_MAX_DEPTH, 512);
+    assert_eq!(DEFAULT_MAX_VALUES, 65_536);
+    assert_eq!(DEFAULT_MAX_PAYLOAD_BYTES, 2 * 1024 * 1024);
+    assert_eq!(ReaderOptions::new(), ReaderOptions::default());
+    assert_eq!(ReaderOptions::default().max_file_size(), 512 * 1024 * 1024);
+    assert_eq!(ReaderOptions::default().max_depth(), 512);
+    assert_eq!(ReaderOptions::default().max_values(), 65_536);
+    assert_eq!(ReaderOptions::default().max_payload_bytes(), 2 * 1024 * 1024);
 }
 
 #[test]
@@ -465,6 +480,18 @@ fn decoder_strict_utf8_boolean_and_integer_widths() {
             .is_invalid_database()
     );
 
+    // The width is refused on its own, not because the payload is missing: every byte is present here.
+    for (ty, width) in [(5u8, 3usize), (6, 5), (8, 5), (9, 9), (10, 17)] {
+        let mut field = ctrl(ty, width);
+        field.extend(std::iter::repeat_n(0xAB, width));
+        assert!(
+            decode_data_value(&field, 0, &opts)
+                .unwrap_err()
+                .is_invalid_database(),
+            "type {ty} with {width} bytes must be refused"
+        );
+    }
+
     // Valid raw bytes with non-UTF-8 sequences MUST succeed.
     let raw_bytes = enc_bytes(&[0x00, 0xFF, 0xFE, 0x80]);
     assert_eq!(
@@ -595,28 +622,36 @@ fn security_custom_decoder_limits_and_section_isolation() {
     assert!(reader.get("192.0.2.1").unwrap_err().is_invalid_database());
 }
 
-#[test]
-fn lookup_record_size_28_exercises_high_nibbles() {
-    // Construct a 1-node 28-bit IPv4 DB where left points into a data offset > 2^24?
-    // Even simpler: use 1 node with left = 1 + 16 + 0x0100_0000 (16 MiB) and right = 1 + 16 + 0x0100_0005,
-    // verifying both high nibbles (b[3] >> 4 for left, b[3] & 0x0F for right) are decoded properly.
-    let node_count: u32 = 1;
-    let left_offset: u32 = 0x0100_0000;
-    let left_rec: u32 = node_count + 16 + left_offset;
-    let right_offset: u32 = 0x0100_0006;
-    let right_rec: u32 = node_count + 16 + right_offset;
+/// A one-node IPv4 database with `record_size`-bit records whose two leaves point at two strings
+/// placed `left_offset` bytes into the data section. The left record is `0x0023_4561` or
+/// `0x0123_4561` and the right one six more, so every byte of a node differs from its neighbours.
+fn two_leaf_database(record_size: u16, left_offset: u32) -> (Vec<u8>, u32, u32) {
+    let left = 1 + 16 + left_offset;
+    let right = left + 6;
 
     let mut data_section = vec![0u8; left_offset as usize];
-    data_section.extend_from_slice(&enc_str("left!")); // 6 bytes
-    data_section.extend_from_slice(&enc_str("right")); // 6 bytes
+    data_section.extend_from_slice(&enc_str("left!"));
+    data_section.extend_from_slice(&enc_str("right"));
 
     let mut buf = Vec::new();
-    let lb = left_rec.to_be_bytes();
-    let rb = right_rec.to_be_bytes();
-    let mid = (((left_rec >> 20) & 0xF0) | ((right_rec >> 24) & 0x0F)) as u8;
-    buf.extend_from_slice(&lb[1..4]);
-    buf.push(mid);
-    buf.extend_from_slice(&rb[1..4]);
+    let (lb, rb) = (left.to_be_bytes(), right.to_be_bytes());
+    match record_size {
+        24 => {
+            buf.extend_from_slice(&lb[1..4]);
+            buf.extend_from_slice(&rb[1..4]);
+        }
+        28 => {
+            buf.extend_from_slice(&lb[1..4]);
+            // The left record's high nibble sits in the top four bits of the middle byte, the
+            // right record's in the bottom four.
+            buf.push((((left >> 20) & 0xF0) | ((right >> 24) & 0x0F)) as u8);
+            buf.extend_from_slice(&rb[1..4]);
+        }
+        _ => {
+            buf.extend_from_slice(&lb);
+            buf.extend_from_slice(&rb);
+        }
+    }
     buf.extend_from_slice(&[0u8; 16]);
     buf.extend_from_slice(&data_section);
     buf.extend_from_slice(METADATA_MARKER);
@@ -624,21 +659,60 @@ fn lookup_record_size_28_exercises_high_nibbles() {
         ("binary_format_major_version", enc_u16(2)),
         ("binary_format_minor_version", enc_u16(0)),
         ("build_epoch", enc_u64(1)),
-        ("database_type", enc_str("Synthetic-28HighNibble")),
+        ("database_type", enc_str("Synthetic-RecordBytes")),
         ("ip_version", enc_u16(4)),
-        ("node_count", enc_u32(node_count)),
-        ("record_size", enc_u16(28)),
+        ("node_count", enc_u32(1)),
+        ("record_size", enc_u16(record_size)),
     ]));
+    (buf, left, right)
+}
 
-    let reader = Reader::from_bytes(buf).unwrap();
-    // 0.0.0.1 has MSB 0 -> takes left branch.
-    assert_eq!(
-        reader.get("0.0.0.1").unwrap(),
-        Some(Value::Utf8String("left!".to_owned()))
-    );
-    // 192.0.2.1 has MSB 1 -> takes right branch.
-    assert_eq!(
-        reader.get("192.0.2.1").unwrap(),
-        Some(Value::Utf8String("right".to_owned()))
-    );
+#[test]
+fn lookup_reads_every_byte_of_a_record() {
+    // 24-bit records hold three bytes each; 28-bit records add a high nibble per record in the
+    // middle byte; 32-bit records hold four bytes each. 0.0.0.1 takes the left branch and 192.0.2.1
+    // the right one.
+    for (record_size, left_offset) in [(24, 0x0023_4550), (28, 0x0123_4550), (32, 0x0123_4550)] {
+        let (buf, left, right) = two_leaf_database(record_size, left_offset);
+        assert_eq!((left & 0xFF, right - left), (0x61, 6));
+        let reader = Reader::from_bytes(buf).unwrap();
+        assert_eq!(reader.metadata().unwrap().record_size, record_size);
+        for (ip, want) in [("0.0.0.1", "left!"), ("192.0.2.1", "right")] {
+            assert_eq!(
+                reader.get(ip).unwrap(),
+                Some(Value::Utf8String(want.to_owned())),
+                "record size {record_size}, {ip}"
+            );
+        }
+    }
+}
+
+#[test]
+fn pointer_27_bit_uses_every_value_bit() {
+    // Size class 2 carries three value bits in the control byte and 24 more in three bytes after
+    // it. The target here needs all of them: it sits 2^24 + 66,051 bytes past the class's base.
+    let target = 526_336 + (1 << 24) + 0x01_0203;
+    let mut data = vec![0u8; target + 4];
+    data[0] = 0xE1; // map of one pair
+    data[1..3].copy_from_slice(&[0x41, b'p']); // key "p"
+    data[3..7].copy_from_slice(&[0x20 | (2 << 3) | 1, 0x01, 0x02, 0x03]); // pointer, class 2
+    data[target..].copy_from_slice(&[0x43, b'f', b'a', b'r']); // UTF-8 string "far"
+
+    let (val, next) = decode_data_value(&data, 0, &ReaderOptions::new()).unwrap();
+    assert_eq!(next, 7);
+    assert_eq!(val.get_field("p").and_then(Value::as_str), Some("far"));
+}
+
+#[test]
+fn extended_size_uses_every_size_byte() {
+    // Size bits 29, 30 and 31 add one, two and three bytes to 29, 285 and 65,821. Each byte of the
+    // three-byte form matters.
+    let opts = ReaderOptions::new();
+    for (size, header_len) in [(29 + 0x7F, 2), (285 + 0x0102, 3), (65_821 + 0x01_0203, 4)] {
+        let mut field = ctrl(2, size);
+        field.extend(std::iter::repeat_n(b'x', size));
+        let (val, next) = decode_data_value(&field, 0, &opts).unwrap();
+        assert_eq!(val.as_str().map(str::len), Some(size));
+        assert_eq!(next, header_len + size);
+    }
 }
