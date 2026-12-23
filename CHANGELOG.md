@@ -6,6 +6,40 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
+Requires `laravel-rust` 0.5 (was 0.4).
+
+### Changed
+
+- **Breaking:** requires `laravel-rust` 0.5 (was 0.4).
+
+### Fixed
+
+- The install commands and requirement lines in the README and the guides name the current versions.
+
+### Migration from 0.1
+
+Update your dependencies in `Cargo.toml`.
+
+Before:
+
+```toml
+[dependencies]
+laravel-rust = "0.4"
+laravel-rust-mmdb = "0.1"
+```
+
+After:
+
+```toml
+[dependencies]
+laravel-rust = "0.5"
+laravel-rust-mmdb = "0.2"
+```
+
+If you use only `laravel-rust-mmdb-core`, update it to `"0.2"`. The core crate remains independent of Laravel.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

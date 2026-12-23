@@ -13,7 +13,7 @@ that PHP itself generates.
 
 ```toml
 [dependencies]
-laravel-rust-mmdb = "0.1"
+laravel-rust-mmdb = "0.2"
 ```
 
 ```rust
@@ -90,7 +90,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-mmdb/blob/main/docs
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-mmdb` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-mmdb` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 | `laravel-rust-mmdb-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
