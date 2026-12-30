@@ -16,7 +16,7 @@ authors.workspace = true
 
 [dependencies]
 laravel-rust = { version = "0.7", default-features = false }
-laravel-rust-mmdb-core = { version = "0.3.0", path = "../laravel-rust-mmdb-core" }
+laravel-rust-mmdb-core = { version = "0.3.1", path = "../laravel-rust-mmdb-core" }
 
 [dev-dependencies]
 tempfile = "3"
