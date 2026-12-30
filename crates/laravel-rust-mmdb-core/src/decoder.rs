@@ -280,12 +280,9 @@ fn decode_internal(
                 if size == 0 {
                     Value::Array(Vec::new())
                 } else {
-                    let cap = size
-                        .min(MAX_PREALLOC_CAPACITY)
-                        .min(data.len().saturating_sub(cursor));
                     frames.push(Frame::Array {
                         remaining: size,
-                        items: Vec::with_capacity(cap),
+                        items: array_buffer(size, data.len().saturating_sub(cursor)),
                     });
                     allow_pointer = true;
                     continue 'decode;
@@ -467,4 +464,15 @@ fn read_pointer_target(data: &[u8], cursor: &mut usize, ctrl: u8) -> Result<usiz
 
     usize::try_from(offset)
         .map_err(|_| MmdbError::InvalidDatabase("pointer offset exceeds platform address space".to_owned()))
+}
+
+fn array_buffer(size: usize, available: usize) -> Vec<Value> {
+    Vec::with_capacity(size.min(MAX_PREALLOC_CAPACITY).min(available))
+}
+
+#[test]
+fn initial_array_capacity() {
+    assert_eq!(array_buffer(17, 100).capacity(), 17);
+    assert_eq!(array_buffer(100, 17).capacity(), 17);
+    assert_eq!(array_buffer(usize::MAX, usize::MAX).capacity(), 1024);
 }

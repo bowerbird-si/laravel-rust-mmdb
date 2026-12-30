@@ -6,6 +6,10 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+### Added
+
+- Call `Reader::verify()` to check a database before installation.
+
 ## [0.3.0] - 2026-12-27
 
 Requires `laravel-rust` 0.7 (was 0.5).

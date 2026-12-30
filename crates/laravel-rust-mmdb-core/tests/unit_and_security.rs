@@ -716,3 +716,11 @@ fn extended_size_uses_every_size_byte() {
         assert_eq!(next, header_len + size);
     }
 }
+
+#[test]
+fn verify_tree() {
+    let mut bytes = fs::read(fixture_db("synth_ipv4_24.mmdb")).unwrap();
+    Reader::from_bytes(bytes.clone()).unwrap().verify().unwrap();
+    bytes[..3].fill(0);
+    assert!(Reader::from_bytes(bytes).unwrap().verify().is_err());
+}

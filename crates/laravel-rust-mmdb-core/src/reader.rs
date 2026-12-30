@@ -93,11 +93,7 @@ impl Reader {
             });
         }
 
-        let initial_cap = usize::try_from(file_meta.len())
-            .unwrap_or(0)
-            .min(max_file_size)
-            .min(MAX_INITIAL_FILE_CAPACITY);
-        let mut buf = Vec::with_capacity(initial_cap);
+        let mut buf = file_buffer(usize::try_from(file_meta.len()).unwrap_or(0), max_file_size);
         let mut limited = file.take(max_u64.saturating_add(1));
         limited.read_to_end(&mut buf)?;
 
@@ -201,6 +197,33 @@ impl Reader {
         Ok(Self {
             inner: RwLock::new(Some(Arc::new(inner))),
         })
+    }
+
+    /// Checks the separator, tree depth and every distinct reachable record before installation.
+    /// This extends the checks in the PHP reader constructor.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for a closed reader, an invalid database or a decoding limit.
+    ///
+    /// ```no_run
+    /// use laravel_rust_mmdb_core::Reader;
+    /// Reader::open("database.mmdb")?.verify()?;
+    /// # Ok::<(), laravel_rust_mmdb_core::MmdbError>(())
+    /// ```
+    pub fn verify(&self) -> Result<(), MmdbError> {
+        let inner = self.load_inner()?;
+        if inner.bytes[inner.search_tree_len..inner.data_section_start]
+            .iter()
+            .any(|&b| b != 0)
+        {
+            return Err(MmdbError::InvalidDatabase("invalid data separator".to_owned()));
+        }
+        let limit = if inner.metadata.ip_version == 4 { 32 } else { 128 };
+        let mut heights = vec![0; inner.metadata.node_count as usize];
+        let mut seen = vec![0; (inner.data_section_end - inner.data_section_start).div_ceil(8)];
+        inner.verify_node(0, limit, &mut heights, &mut seen)?;
+        Ok(())
     }
 
     /// Returns a cloned copy of the database [`Metadata`].
@@ -456,4 +479,59 @@ fn find_metadata_marker(bytes: &[u8]) -> Option<usize> {
         .windows(METADATA_MARKER.len())
         .rposition(|candidate| candidate == METADATA_MARKER)
         .map(|rel| window_start + rel)
+}
+
+fn file_buffer(size: usize, available: usize) -> Vec<u8> {
+    Vec::with_capacity(size.min(MAX_INITIAL_FILE_CAPACITY).min(available))
+}
+
+#[test]
+fn initial_file_capacity() {
+    assert_eq!(file_buffer(17, 100).capacity(), 17);
+    assert_eq!(file_buffer(100, 17).capacity(), 17);
+    assert_eq!(file_buffer(usize::MAX, usize::MAX).capacity(), 16 * 1024 * 1024);
+}
+
+impl ReaderInner {
+    // Shared subtrees may occur at different depths. Cache their height, not just a visited bit.
+    fn verify_node(
+        &self,
+        node: u32,
+        remaining: u8,
+        heights: &mut [u8],
+        seen: &mut [u8],
+    ) -> Result<u8, MmdbError> {
+        let count = self.metadata.node_count;
+        if node == count {
+            return Ok(0);
+        }
+        if node > count {
+            let data = &self.bytes[self.data_section_start..self.data_section_end];
+            let offset = ((node - count) as usize)
+                .checked_sub(DATA_SECTION_SEPARATOR_LEN)
+                .filter(|&n| n < data.len())
+                .ok_or_else(|| MmdbError::InvalidDatabase("invalid data offset".to_owned()))?;
+            let mask = 1 << (offset % 8);
+            if seen[offset / 8] & mask == 0 {
+                decode_data_value(data, offset, &self.options)?;
+                seen[offset / 8] |= mask;
+            }
+            return Ok(0);
+        }
+        let known = heights[node as usize];
+        if remaining == 0 || known > remaining {
+            return Err(MmdbError::InvalidDatabase("invalid tree depth".to_owned()));
+        }
+        if known != 0 {
+            return Ok(known);
+        }
+        let mut height = 0;
+        for bit in 0..2 {
+            let child =
+                crate::tree::read_record(&self.bytes[..self.search_tree_len], node, bit, self.record_size)?;
+            height = height.max(1 + self.verify_node(child, remaining - 1, heights, seen)?);
+        }
+        heights[node as usize] = height;
+        Ok(height)
+    }
 }

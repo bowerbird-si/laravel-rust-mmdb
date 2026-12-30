@@ -87,6 +87,10 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-mmdb/blob/main/docs
 
 ## Compatibility
 
+| Targets | Support |
+| --- | --- |
+| Both crates | 64-bit targets only |
+
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
@@ -95,7 +99,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-mmdb/blob/main/docs
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-36 tests · 146 PHP fixtures · 3 fuzz targets (counted by `kit readme`)
+39 tests · 146 PHP fixtures · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
